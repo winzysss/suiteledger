@@ -1,0 +1,4 @@
+include CONTRIBUTING.md CHANGELOG.md
+recursive-include examples *.toml *.xml *.json
+recursive-include tests *.py
+recursive-include docs *.md

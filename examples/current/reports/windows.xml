@@ -1,0 +1,7 @@
+<testsuite name="storage" tests="3" failures="0" errors="0" skipped="1">
+  <testcase classname="test_storage" name="test_atomic_write">
+    <skipped message="temporarily disabled"/>
+  </testcase>
+  <testcase classname="test_storage" name="test_open"/>
+  <testcase classname="test_storage" name="test_readonly"/>
+</testsuite>

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "environments": {
+    "linux": [
+      {
+        "classname": "test_storage",
+        "suite": [],
+        "name": "test_atomic_write",
+        "skipped": false
+      },
+      {
+        "classname": "test_storage",
+        "suite": [],
+        "name": "test_lock_release",
+        "skipped": false
+      }
+    ],
+    "windows": [
+      {
+        "classname": "test_storage",
+        "suite": [],
+        "name": "test_atomic_write",
+        "skipped": false
+      },
+      {
+        "classname": "test_storage",
+        "suite": [],
+        "name": "test_lock_release",
+        "skipped": false
+      },
+      {
+        "classname": "test_storage",
+        "suite": [],
+        "name": "test_open",
+        "skipped": false
+      }
+    ]
+  }
+}

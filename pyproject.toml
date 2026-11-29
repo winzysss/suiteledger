@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suiteledger"
+dynamic = ["version"]
+description = "Verify that each CI environment ran the tests you expect."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ci", "junit", "testing", "test-sharding"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+suiteledger = "suiteledger.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "suiteledger.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

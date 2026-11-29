@@ -1,0 +1,17 @@
+name: Report a problem
+description: Report an import, configuration, or comparison problem.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include the SuiteLedger version, Python version, runner, command, and a small redacted TOML/XML example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+schema = 1
+
+[environments.linux.shards]
+one = ["reports/linux-1.xml"]
+two = ["reports/linux-2.xml"]
+
+[environments.windows.shards]
+one = ["reports/windows.xml"]
