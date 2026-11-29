@@ -31,8 +31,6 @@ def report_files(root: Path, pattern: str) -> set[Path]:
         if not resolved.is_relative_to(root):
             raise InputError(f"{path}: report resolves outside the report root")
         matches.add(resolved)
-    if not matches:
-        raise InputError(f"no XML report files matched {pattern!r}")
     return matches
 
 
@@ -54,6 +52,7 @@ def read_inventory(config: Path, report_root: Path | None = None) -> tuple[Inven
     inventory = {}
     sources = {config}
     locations = {}
+    missing_evidence = []
     for environment, settings in sorted(environments.items()):
         if not isinstance(settings, dict) or set(settings) != {"shards"}:
             raise InputError(f"{environment}: expected a shards table")
@@ -67,9 +66,12 @@ def read_inventory(config: Path, report_root: Path | None = None) -> tuple[Inven
             files = set()
             for pattern in patterns:
                 try:
-                    files.update(report_files(root, pattern))
+                    matched = report_files(root, pattern)
                 except (OSError, RuntimeError, ValueError) as exc:
                     raise InputError(f"{label}: {exc}") from exc
+                if not matched:
+                    missing_evidence.append(f"{label}: no XML report files matched {pattern!r}")
+                files.update(matched)
 
             count = 0
             for path in sorted(files):
@@ -86,9 +88,12 @@ def read_inventory(config: Path, report_root: Path | None = None) -> tuple[Inven
                     cases[case] = skipped
                     case_locations[case] = path
                     count += 1
-            if count == 0:
-                raise InputError(f"{label}: reports contain no test cases")
+            if files and count == 0:
+                missing_evidence.append(f"{label}: reports contain no test cases")
         inventory[environment] = cases
+    if missing_evidence:
+        details = "\n  ".join(missing_evidence)
+        raise InputError(f"incomplete report evidence:\n  {details}")
     return inventory, sources
 
 

@@ -1,3 +1,3 @@
 """Audit which CI environments actually executed each test."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

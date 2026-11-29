@@ -26,8 +26,13 @@ def run() -> int:
         status = main(args)
     report = output.getvalue()
     if status == 2:
-        detail = json.dumps(errors.getvalue().strip()[:3000], ensure_ascii=True)[1:-1]
-        report = f"## SuiteLedger\n\nInput error {markdown_code(detail)}\n"
+        details = errors.getvalue().strip()[:16000].splitlines()
+        items = (
+            markdown_code(json.dumps(line.strip(), ensure_ascii=True)[1:-1])
+            for line in details
+        )
+        report = "## SuiteLedger\n\nUnable to compare reports.\n\n"
+        report += "".join(f"- {item}\n" for item in items)
     if len(report.encode("utf-8")) > SUMMARY_LIMIT:
         report = (
             "\n".join(report.splitlines()[:3])

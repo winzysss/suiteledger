@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from . import __version__
+from .demo import demo_changes
 from .inputs import SCHEMA, read_inventory, read_snapshot, snapshot_json
 from .model import BLOCKING, Case, Change, InputError, compare
 
@@ -45,7 +46,9 @@ def render(changes: list[Change], output_format: str) -> str:
             indent=2,
         ) + "\n"
 
-    summary = f"{blocked} blocking changes, {len(changes)} total changes"
+    blocking_noun = "change" if blocked == 1 else "changes"
+    total_noun = "change" if len(changes) == 1 else "changes"
+    summary = f"{blocked} blocking {blocking_noun}, {len(changes)} total {total_noun}"
     if output_format == "markdown":
         lines = ["## SuiteLedger", "", summary]
         if changes:
@@ -86,8 +89,14 @@ def main(argv: list[str] | None = None) -> int:
     for command in (snapshot, check):
         command.add_argument("--report-root", type=Path, help="resolve report patterns under this directory")
 
+    commands.add_parser("demo", help="run an offline comparison using sample JUnit reports")
     args = parser.parse_args(argv)
     try:
+        if args.command == "demo":
+            print("Both sample test jobs passed. SuiteLedger found a missing Windows test.\n")
+            sys.stdout.write(render(demo_changes(), "text"))
+            return 0
+
         current, sources = read_inventory(args.config, args.report_root)
         if args.command == "snapshot":
             document = snapshot_json(current)

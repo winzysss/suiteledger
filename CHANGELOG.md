@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add an offline demo that shows a test going missing on Windows.
+- Provide a standalone Windows x64 executable in a ZIP with license notices.
+- List missing reports and empty shards together in one input error and in the GitHub Actions summary.
+
 ## 0.2.0
 
 - Add a reusable GitHub Action with a job summary and status output.

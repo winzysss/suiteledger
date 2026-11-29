@@ -14,12 +14,20 @@
 
 [See the live Windows and Linux demo](https://github.com/winzysss/suiteledger/actions/workflows/demo.yml). Each pytest job passes. The final job checks both the complete and filtered reports so you can see the difference in its summary.
 
+[SuiteLedger on GitHub Marketplace](https://github.com/marketplace/actions/suiteledger-test-coverage)
+
+## Try the offline demo
+
+On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.3.0/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
+
+After installing the Python wheel, run the same example with `suiteledger demo`. To use the portable executable from PowerShell, pass a subcommand such as `.SuiteLedger-windows-x64.exe check --help`.
+
 ## Add it to GitHub Actions
 
 Download your JUnit XML artifacts from the test jobs, then add this step to the job that aggregates them. The action writes findings to the workflow summary and fails the step if test scope shrinks.
 
 ```yaml
-- uses: winzysss/suiteledger@v0.2.0
+- uses: winzysss/suiteledger@v0.3.0
   with:
     config: suiteledger.toml
     baseline: suite-baseline.json
@@ -46,7 +54,7 @@ Then create the baseline from a successful run and commit it alongside the TOML.
 Install the wheel with Python 3.11 or later. SuiteLedger has no runtime dependencies.
 
 ```sh
-python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.2.0/suiteledger-0.2.0-py3-none-any.whl
+python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.3.0/suiteledger-0.3.0-py3-none-any.whl
 ```
 
 For the example below, run from a checkout of this repository.
@@ -73,7 +81,7 @@ Checking `examples/baseline/suiteledger.toml` with the same baseline produces ex
 ## What it checks
 
 - Test identity is `classname` and `name`. When `classname` is empty it uses the suite names and `name` instead. Parameter strings are preserved.
-- Every report pattern must match an XML file. Every configured shard must contain at least one test across its reports. Overlapping patterns within a shard are deduplicated.
+- Every report pattern must match an XML file. Every configured shard must contain at least one test across its reports. A run with incomplete evidence lists the missing paths and empty shards in one check. Overlapping patterns within a shard are deduplicated.
 - Duplicate test identities within one environment make the run ambiguous. A runner that emits each retry as a separate test row should export the final result for each test.
 - SuiteLedger reads skip markers and test names. Failed assertions still count as tests that ran. Keep the runner’s own pass/fail check.
 - Nested suites and namespaced XML are accepted. DTDs are rejected. Each XML file is limited to 32 MiB and 128 nesting levels.

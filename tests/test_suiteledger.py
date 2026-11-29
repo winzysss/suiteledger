@@ -94,6 +94,17 @@ class InventoryTests(TemporaryFiles):
         with self.assertRaisesRegex(InputError, "win/two: no XML"):
             read_inventory(path)
 
+    def test_reports_all_missing_and_empty_shards_together(self):
+        self.write("empty.xml", xml())
+        config = self.config(
+            '[environments.linux.shards]\none = ["missing.xml"]\n'
+            '[environments.win.shards]\none = ["empty.xml"]'
+        )
+        with self.assertRaises(InputError) as error:
+            read_inventory(config)
+        self.assertIn("linux/one: no XML report files matched", str(error.exception))
+        self.assertIn("win/one: reports contain no test cases", str(error.exception))
+
     def test_empty_shard_is_invalid(self):
         self.write("one.xml", xml())
         path = self.config('[environments.win.shards]\none = ["one.xml"]')

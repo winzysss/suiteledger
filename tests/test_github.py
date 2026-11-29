@@ -44,4 +44,6 @@ class GitHubTests(unittest.TestCase):
         result, summary, output = self.run_action("current", ROOT)
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("no XML report files matched", summary)
+        self.assertIn("linux/one", summary)
+        self.assertIn("windows/one", summary)
         self.assertEqual(output, "exit-code=2\n")

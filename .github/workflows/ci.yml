@@ -46,3 +46,33 @@ jobs:
           name: python-distribution
           path: dist/
           if-no-files-found: error
+
+  package-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install pyinstaller==6.22.3
+      - run: python tools/build_windows.py
+      - name: Smoke-test the Windows executable
+        shell: pwsh
+        run: |
+          $exe = '.distSuiteLedger-windows-x64.exe'
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'Version check failed' }
+          & $exe demo
+          if ($LASTEXITCODE -ne 0) { throw 'Demo failed' }
+          & $exe check --config examples/current/suiteledger.toml --baseline examples/expected.json
+          if ($LASTEXITCODE -ne 1) { throw 'Expected the sample comparison to find test scope drift' }
+          exit 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-x64-distribution
+          path: dist/SuiteLedger-windows-x64.zip
+          if-no-files-found: error

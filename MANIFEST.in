@@ -2,3 +2,4 @@ include CONTRIBUTING.md CHANGELOG.md
 recursive-include examples *.toml *.xml *.json *.py
 recursive-include tests *.py
 recursive-include docs *.md
+include tools/build_windows.py tools/windows_entry.py
