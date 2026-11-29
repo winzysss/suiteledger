@@ -47,7 +47,7 @@ Add the following steps in the aggregation job after checking out your repositor
   with:
     pattern: junit-*
     path: junit
-- uses: winzysss/suiteledger@v0.3.0
+- uses: winzysss/suiteledger@v0.3.1
   with:
     config: suiteledger.toml
     baseline: suite-baseline.json

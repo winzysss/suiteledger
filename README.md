@@ -18,16 +18,16 @@
 
 ## Try the offline demo
 
-On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.3.0/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
+On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.3.1/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
 
-After installing the Python wheel, run the same example with `suiteledger demo`. To use the portable executable from PowerShell, pass a subcommand such as `.SuiteLedger-windows-x64.exe check --help`.
+After installing the Python wheel, run the same example with `suiteledger demo`. To use the portable executable from PowerShell, pass a subcommand such as `./SuiteLedger-windows-x64.exe check --help`.
 
 ## Add it to GitHub Actions
 
 Download your JUnit XML artifacts from the test jobs, then add this step to the job that aggregates them. The action writes findings to the workflow summary and fails the step if test scope shrinks.
 
 ```yaml
-- uses: winzysss/suiteledger@v0.3.0
+- uses: winzysss/suiteledger@v0.3.1
   with:
     config: suiteledger.toml
     baseline: suite-baseline.json
@@ -54,7 +54,7 @@ Then create the baseline from a successful run and commit it alongside the TOML.
 Install the wheel with Python 3.11 or later. SuiteLedger has no runtime dependencies.
 
 ```sh
-python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.3.0/suiteledger-0.3.0-py3-none-any.whl
+python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.3.1/suiteledger-0.3.1-py3-none-any.whl
 ```
 
 For the example below, run from a checkout of this repository.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.1
 
 - Add an offline demo that shows a test going missing on Windows.
 - Provide a standalone Windows x64 executable in a ZIP with license notices.

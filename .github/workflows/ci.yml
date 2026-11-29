@@ -63,7 +63,8 @@ jobs:
       - name: Smoke-test the Windows executable
         shell: pwsh
         run: |
-          $exe = '.distSuiteLedger-windows-x64.exe'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $exe = Join-Path (Get-Location).Path 'dist/SuiteLedger-windows-x64.exe'
           & $exe --version
           if ($LASTEXITCODE -ne 0) { throw 'Version check failed' }
           & $exe demo
