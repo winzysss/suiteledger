@@ -83,9 +83,12 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--baseline", required=True, type=Path)
     check.add_argument("--format", choices=["text", "json", "markdown"], default="text")
 
+    for command in (snapshot, check):
+        command.add_argument("--report-root", type=Path, help="resolve report patterns under this directory")
+
     args = parser.parse_args(argv)
     try:
-        current, sources = read_inventory(args.config)
+        current, sources = read_inventory(args.config, args.report_root)
         if args.command == "snapshot":
             document = snapshot_json(current)
             if args.out is None:

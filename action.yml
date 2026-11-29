@@ -1,0 +1,36 @@
+name: SuiteLedger Test Coverage
+description: Catch tests that stop running in one CI environment, even when every job passes.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  config:
+    description: Path to the SuiteLedger TOML configuration, relative to the checkout.
+    required: true
+  baseline:
+    description: Path to the reviewed baseline JSON, relative to the checkout.
+    required: true
+  report-root:
+    description: Directory containing downloaded test reports. Defaults to the configuration directory.
+    required: false
+    default: ''
+outputs:
+  exit-code:
+    description: '0 for a clean comparison, 1 for test scope drift, or 2 for invalid evidence.'
+    value: ${{ steps.check.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      with:
+        python-version: '3.12'
+    - id: check
+      shell: bash
+      env:
+        SUITELEDGER_SOURCE: ${{ github.action_path }}
+        SUITELEDGER_CONFIG: ${{ inputs.config }}
+        SUITELEDGER_BASELINE: ${{ inputs.baseline }}
+        SUITELEDGER_REPORT_ROOT: ${{ inputs.report-root }}
+      run: |
+        export PYTHONPATH="$SUITELEDGER_SOURCE/src"
+        python -m suiteledger.github

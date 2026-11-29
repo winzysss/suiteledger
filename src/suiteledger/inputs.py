@@ -29,14 +29,14 @@ def report_files(root: Path, pattern: str) -> set[Path]:
             continue
         resolved = path.resolve()
         if not resolved.is_relative_to(root):
-            raise InputError(f"{path}: report resolves outside the configuration directory")
+            raise InputError(f"{path}: report resolves outside the report root")
         matches.add(resolved)
     if not matches:
         raise InputError(f"no XML report files matched {pattern!r}")
     return matches
 
 
-def read_inventory(config: Path) -> tuple[Inventory, set[Path]]:
+def read_inventory(config: Path, report_root: Path | None = None) -> tuple[Inventory, set[Path]]:
     try:
         config = config.resolve(strict=True)
         with config.open("rb") as stream:
@@ -46,6 +46,10 @@ def read_inventory(config: Path) -> tuple[Inventory, set[Path]]:
 
     if set(settings) != {"schema", "environments"} or type(settings["schema"]) is not int or settings["schema"] != SCHEMA:
         raise InputError(f"{config}: expected schema = {SCHEMA} and an environments table")
+    root = config.parent if report_root is None else report_root.resolve(strict=True)
+    if not root.is_dir():
+        raise InputError(f"report root is not a directory: {root}")
+
     environments = named_entries(settings["environments"], "environments")
     inventory = {}
     sources = {config}
@@ -63,7 +67,7 @@ def read_inventory(config: Path) -> tuple[Inventory, set[Path]]:
             files = set()
             for pattern in patterns:
                 try:
-                    files.update(report_files(config.parent, pattern))
+                    files.update(report_files(root, pattern))
                 except (OSError, RuntimeError, ValueError) as exc:
                     raise InputError(f"{label}: {exc}") from exc
 

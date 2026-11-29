@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "environments": {
+    "linux": [
+      {
+        "classname": "examples.live.test_storage_demo",
+        "suite": [],
+        "name": "test_empty_file",
+        "skipped": false
+      },
+      {
+        "classname": "examples.live.test_storage_demo",
+        "suite": [],
+        "name": "test_writes_file",
+        "skipped": false
+      }
+    ],
+    "windows": [
+      {
+        "classname": "examples.live.test_storage_demo",
+        "suite": [],
+        "name": "test_empty_file",
+        "skipped": false
+      },
+      {
+        "classname": "examples.live.test_storage_demo",
+        "suite": [],
+        "name": "test_writes_file",
+        "skipped": false
+      }
+    ]
+  }
+}

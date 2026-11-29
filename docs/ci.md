@@ -8,26 +8,58 @@ Keep the output of each shard distinct. The test job can return normally as long
 | Gradle | `gradle test` with XML under each module's `build/test-results/test/` |
 | Maven Surefire | `mvn test` with XML under each module's `target/surefire-reports/` |
 
-Add your runner's shard options in your existing workflow. Name each uploaded artifact after its environment and shard, such as `junit-linux-1`, `junit-linux-2`, and `junit-windows-1`. Run artifact upload after the test step with `if: ${{ !cancelled() }}` and `if-no-files-found: error` so test failures still leave evidence.
+Add your runner's shard options in your existing workflow. Name each uploaded artifact after its environment and shard, such as `junit-linux-1`, `junit-linux-2`, and `junit-windows-1`. Set `if: ${{ !cancelled() }}` and `if-no-files-found: error` on the upload step so a failed runner can still provide evidence.
 
-In the aggregation job, download those artifacts with `actions/download-artifact`. Set `pattern: junit-*` and `path: junit`. Keep `merge-multiple` disabled so downloaded reports land under their artifact names. Create a matching configuration in the repository root.
+## Take a baseline
+
+Gather a complete run in the directory layout below. Create `suiteledger.toml` at the root of your checkout.
+
+```text
+junit/
+  junit-linux-1/junit.xml
+  junit-linux-2/junit.xml
+  junit-windows-1/junit.xml
+```
 
 ```toml
 schema = 1
 
 [environments.linux.shards]
-one = ["junit/junit-linux-1/**/*.xml"]
-two = ["junit/junit-linux-2/**/*.xml"]
+one = ["junit-linux-1/**/*.xml"]
+two = ["junit-linux-2/**/*.xml"]
 
 [environments.windows.shards]
-one = ["junit/junit-windows-1/**/*.xml"]
+one = ["junit-windows-1/**/*.xml"]
 ```
 
-Install a reviewed SuiteLedger wheel in the aggregator. Set up Python 3.11 or later and run the following after the download step. Set `SUITELEDGER_WHEEL` to the path of your local wheel artifact.
+Install the release wheel using the [local installation command](../README.md#run-locally). Generate a baseline from the collected reports and commit the TOML and JSON files.
+
+```sh
+suiteledger snapshot --config suiteledger.toml --report-root junit --out suite-baseline.json
+```
+
+## Compare future runs
+
+Add the following steps in the aggregation job after checking out your repository. Set `needs` to the IDs of the test jobs that upload reports.
+
+```yaml
+- uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+  with:
+    pattern: junit-*
+    path: junit
+- uses: winzysss/suiteledger@v0.2.0
+  with:
+    config: suiteledger.toml
+    baseline: suite-baseline.json
+    report-root: junit
+```
+
+The action exposes an `exit-code` output and writes findings to the job summary. Keep `merge-multiple` disabled so reports land under their separate artifact names. Use `if: ${{ !cancelled() }}` on the aggregation job if it should inspect evidence after a shard fails. Give each shard a fresh output directory so stale reports stay out of the check.
+
+For a CI service that runs shell scripts, install the wheel and use the CLI directly.
 
 ```bash
-python -m pip install --no-deps "$SUITELEDGER_WHEEL"
-suiteledger check --config suiteledger.toml --baseline suite-baseline.json --format markdown >> "$GITHUB_STEP_SUMMARY"
+suiteledger check --config suiteledger.toml --baseline suite-baseline.json --report-root junit --format markdown
 ```
 
-Use `if: ${{ !cancelled() }}` on the aggregation job if it should inspect evidence even after a failed shard job. Keep each test job's normal exit status and review changes to the checked-in baseline. SuiteLedger treats report files as the record of what a job ran. Give each shard a fresh output directory or clean it before running tests so stale reports do not enter the comparison.
+Review changes to the baseline JSON and configuration like changes to the tests. The demo repo's [workflow](../.github/workflows/demo.yml) shows report upload, download, and both kinds of comparison.

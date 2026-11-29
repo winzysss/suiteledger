@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add a reusable GitHub Action with a job summary and status output.
+- Add a live Windows and Linux demo that catches a test filter while the test jobs stay green.
+- Support `--report-root` in both CLI commands so reports can sit outside the configuration directory.
+
 ## 0.1.0
 
 - Record test identities and skip status per CI environment from JUnit XML.
