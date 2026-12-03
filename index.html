@@ -4,7 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BiaSG4eES1gLJPXIuwI/WI/bpVYGq1pyucKgj0ZR3xs='">
-  <title>SuiteLedger test execution report</title>
+  <title>SuiteLedger | Your CI passed. But did all your tests actually run?</title>
+  <meta name="description" content="Compare the tests that ran on Linux and Windows. See how SuiteLedger catches a missing test in a passing GitHub Actions run.">
+  <link rel="canonical" href="https://winzysss.github.io/suiteledger/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your CI passed. But did all your tests actually run?">
+  <meta property="og:description" content="Both CI jobs passed. Explore the Windows test that went missing.">
+  <meta property="og:url" content="https://winzysss.github.io/suiteledger/">
+  <meta property="og:image" content="https://winzysss.github.io/suiteledger/execution-preview.png">
+  <meta property="og:image:alt" content="Linux ran both expected tests. Windows ran one of two. Both jobs passed.">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
 :root {
   color-scheme: light dark;
@@ -36,6 +45,9 @@ header { border-top: .32rem solid var(--brand); padding-top: 1.3rem; margin-bott
 h1, h2, p { margin: 0; } a { color: var(--brand); }
 h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.16; overflow-wrap: anywhere; }
 h2 { font-size: 1.28rem; margin-bottom: .6rem; }
+header h1 { max-width: 24ch; }
+header nav { display:flex; flex-wrap:wrap; gap:.45rem 1.3rem; margin-top:1rem; }
+header .project { font-weight:700; color:var(--brand); margin-bottom:.5rem; }
 header p, .hint, .filters p { color: var(--muted); }
 header p { margin-top: .6rem; }
 .status { font-weight: 700; }
@@ -60,9 +72,15 @@ input, select { font: inherit; color: inherit; background: var(--surface); borde
 <body>
   <main>
     <header>
-      <h1>SuiteLedger test execution report</h1>
-      <p><span class="status warning">1 blocking change</span> &#183; 1 total changes</p>
+      <p class="project">SuiteLedger</p>
+      <h1>Your CI passed. But did all your tests actually run?</h1>
+      <p><span class="status warning">1 blocking change</span> &#183; 1 total change</p>
       <p>Public demo from real GitHub Actions runners. Every pytest job passed, but the Windows job ran one fewer test than its baseline.</p>
+      <nav aria-label="Get started">
+        <a href="#test-changes">Find the missing test</a>
+        <a href="https://github.com/winzysss/suiteledger#run-locally">Install the CLI</a>
+        <a href="https://github.com/marketplace/actions/suiteledger-test-coverage">GitHub Action</a>
+      </nav>
     </header>
     <section aria-labelledby="environments">
       <h2 id="environments">Environment coverage</h2>
