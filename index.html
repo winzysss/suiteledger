@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BiaSG4eES1gLJPXIuwI/WI/bpVYGq1pyucKgj0ZR3xs='">
+  <title>SuiteLedger test execution report</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --page: #f2f5f9;
+  --surface: #fff;
+  --ink: #19243b;
+  --muted: #4c5b72;
+  --line: #d7e0ea;
+  --brand: #184686;
+  --warning: #872c22;
+  --good: #16634b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101724;
+    --surface: #182334;
+    --ink: #eaf0fa;
+    --muted: #b5c2d8;
+    --line: #3a4860;
+    --brand: #a5c8ff;
+    --warning: #ffb1a4;
+    --good: #9fdec6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.58 system-ui, sans-serif; }
+main { max-width: 72rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { border-top: .32rem solid var(--brand); padding-top: 1.3rem; margin-bottom: 1.6rem; }
+h1, h2, p { margin: 0; } a { color: var(--brand); }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.16; overflow-wrap: anywhere; }
+h2 { font-size: 1.28rem; margin-bottom: .6rem; }
+header p, .hint, .filters p { color: var(--muted); }
+header p { margin-top: .6rem; }
+.status { font-weight: 700; }
+.warning { color: var(--warning); }
+.clean { color: var(--good); }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; padding: clamp(.8rem, 2.6vw, 1.5rem); margin-top: 1.1rem; }
+.hint { margin-bottom: .9rem; font-size: .93rem; }
+.table { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: .65rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--muted); font-size: .86rem; }
+.numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .87rem; overflow-wrap: anywhere; }
+.filters { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin: .9rem 0; }
+.filters[hidden], tr[hidden] { display: none; }
+label { display: grid; gap: .25rem; font-weight: 650; font-size: .85rem; }
+input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .3rem; padding: .45rem .65rem; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SuiteLedger test execution report</h1>
+      <p><span class="status warning">1 blocking change</span> &#183; 1 total changes</p>
+      <p>Public demo from real GitHub Actions runners. Every pytest job passed, but the Windows job ran one fewer test than its baseline.</p>
+    </header>
+    <section aria-labelledby="environments">
+      <h2 id="environments">Environment coverage</h2>
+      <p class="hint">Counts are test identities. Executed includes tests that ran and failed.</p>
+      <div class="table"><table>
+        <thead><tr><th scope="col">Environment</th><th scope="col" class="numeric">Baseline tests</th>
+        <th scope="col" class="numeric">Executed</th><th scope="col" class="numeric">Skipped</th>
+        <th scope="col" class="numeric">Blocking changes</th></tr></thead>
+        <tbody><tr><td><code>linux</code></td><td class="numeric">2</td><td class="numeric">2</td><td class="numeric">0</td><td class="numeric">0</td></tr><tr><td><code>windows</code></td><td class="numeric">2</td><td class="numeric">1</td><td class="numeric">0</td><td class="numeric">1</td></tr></tbody>
+      </table></div>
+    </section>
+    <section aria-labelledby="test-changes">
+      <h2 id="test-changes">Test changes</h2>
+      
+        <div class="filters" hidden>
+          <label>Search changes <input id="test-search" type="search"></label>
+          <label>Environment <select id="environment-filter"><option value="">All environments</option><option value="linux">linux</option><option value="windows">windows</option></select></label>
+          <label>Change <select id="change-filter"><option value="">All changes</option><option value="missing">Missing</option><option value="newly_skipped">Newly skipped</option><option value="added">Added</option><option value="resumed">Resumed</option></select></label>
+          <p id="match-count" role="status"></p>
+        </div>
+        <div class="table"><table id="changes">
+          <thead><tr><th scope="col">Change</th><th scope="col">Environment</th>
+          <th scope="col">Test</th><th scope="col">Executed elsewhere</th></tr></thead>
+          <tbody><tr data-kind="missing" data-environment="windows"><td class="warning">Missing</td><td><code>windows</code></td><td><code>examples.live.test_storage_demo::test_empty_file</code></td><td><code>linux</code></td></tr></tbody>
+        </table></div>
+    </section>
+    <section aria-labelledby="try">
+      <h2 id="try">Try SuiteLedger on your CI run</h2>
+      <p><a href="https://github.com/winzysss/suiteledger/blob/v0.5.0/docs/ci.md">Set up the GitHub Action</a>
+        · <a href="https://github.com/winzysss/suiteledger/releases/tag/v0.5.0">Get SuiteLedger 0.5.0</a>
+        · <a href="https://github.com/winzysss/suiteledger/actions/runs/47089895614">Inspect the source workflow</a></p>
+    </section>
+  </main>
+  <script>
+const filters = document.querySelector(".filters");
+const search = document.getElementById("test-search");
+const environment = document.getElementById("environment-filter");
+const kind = document.getElementById("change-filter");
+const rows = Array.from(document.querySelectorAll("#changes tbody tr"));
+function showMatches() {
+  const query = search.value.trim().toLowerCase();
+  let count = 0;
+  for (const row of rows) {
+    const matches =
+      (!environment.value || row.dataset.environment === environment.value) &&
+      (!kind.value || row.dataset.kind === kind.value) &&
+      row.textContent.toLowerCase().includes(query);
+    row.hidden = !matches;
+    count += Number(matches);
+  }
+  document.getElementById("match-count").textContent = count + " of " + rows.length + " shown";
+}
+filters.addEventListener("input", showMatches);
+filters.hidden = false;
+showMatches();
+</script>
+</body>
+</html>
