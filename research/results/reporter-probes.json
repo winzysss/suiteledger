@@ -1,0 +1,102 @@
+[
+  {
+    "reporter": "Vitest 5.1.2 JUnit",
+    "source": "generated on Windows",
+    "identities": 2,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "writes",
+        "skipped": false
+      },
+      {
+        "name": "reads",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "reporter": "Jest 30.5.2 / jest-junit 17.0.0",
+    "source": "generated on Windows",
+    "identities": 2,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": " writes",
+        "skipped": false
+      },
+      {
+        "name": " reads",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "reporter": "Playwright Test 1.65.2 JUnit",
+    "source": "generated on Windows",
+    "identities": 2,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "writes",
+        "skipped": false
+      },
+      {
+        "name": "reads",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "reporter": "Mocha 12.0.3 xunit",
+    "source": "generated on Windows",
+    "identities": 2,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "writes",
+        "skipped": false
+      },
+      {
+        "name": "reads",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "reporter": "Catch2 2.13.10 JUnit",
+    "source": "generated on Windows",
+    "identities": 2,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "writes",
+        "skipped": false
+      },
+      {
+        "name": "empty",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "reporter": "Archived Gradle report",
+    "source": "archived",
+    "identities": 3,
+    "skipped": 3,
+    "cases": [
+      {
+        "name": "WriteOrderSimulation should succeed with 0 failures",
+        "skipped": true
+      },
+      {
+        "name": "ReadOrderSimulation should succeed with 0 failures",
+        "skipped": true
+      },
+      {
+        "name": "ReadWriteOrderPercentSimulation should succeed with 0 failures",
+        "skipped": true
+      }
+    ]
+  }
+]

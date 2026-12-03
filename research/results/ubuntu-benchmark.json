@@ -1,0 +1,46 @@
+{
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+  "results": [
+    {
+      "tests": 100,
+      "xml_seconds": 0.0022246740000042564,
+      "baseline_load_seconds": 0.0017069659999933151,
+      "compare_seconds": 0.0009651240000039252,
+      "html_seconds": 0.00021943600000184915,
+      "total_seconds": 0.005116200000003346,
+      "peak_python_bytes": 121832,
+      "html_bytes": 5550
+    },
+    {
+      "tests": 1000,
+      "xml_seconds": 0.015258856000002652,
+      "baseline_load_seconds": 0.016200124999997456,
+      "compare_seconds": 0.01070568300000474,
+      "html_seconds": 0.0001585649999995553,
+      "total_seconds": 0.0423232290000044,
+      "peak_python_bytes": 693079,
+      "html_bytes": 5553
+    },
+    {
+      "tests": 10000,
+      "xml_seconds": 0.14591001200000164,
+      "baseline_load_seconds": 0.16332429199999865,
+      "compare_seconds": 0.12048439400000177,
+      "html_seconds": 0.0002548579999981371,
+      "total_seconds": 0.4299735560000002,
+      "peak_python_bytes": 6802624,
+      "html_bytes": 5556
+    },
+    {
+      "tests": 100000,
+      "xml_seconds": 1.4749623609999958,
+      "baseline_load_seconds": 1.7620803130000056,
+      "compare_seconds": 1.458117607999995,
+      "html_seconds": 0.000824475000001712,
+      "total_seconds": 4.695984756999998,
+      "peak_python_bytes": 73778565,
+      "html_bytes": 5559
+    }
+  ]
+}

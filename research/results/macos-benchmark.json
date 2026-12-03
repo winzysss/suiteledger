@@ -1,0 +1,46 @@
+{
+  "platform": "macOS-26.7.2-arm64-arm-64bit",
+  "python": "3.12.10 (v3.12.10:0cc81280367, Apr  8 2025, 08:46:59) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "results": [
+    {
+      "tests": 100,
+      "xml_seconds": 0.0024438749999973197,
+      "baseline_load_seconds": 0.0027139590000047065,
+      "compare_seconds": 0.0009738330000033102,
+      "html_seconds": 0.0002697919999974374,
+      "total_seconds": 0.006401459000002774,
+      "peak_python_bytes": 122188,
+      "html_bytes": 5550
+    },
+    {
+      "tests": 1000,
+      "xml_seconds": 0.022564250000002062,
+      "baseline_load_seconds": 0.016198875000000612,
+      "compare_seconds": 0.01198487499999601,
+      "html_seconds": 0.0001885000000072523,
+      "total_seconds": 0.050936500000005935,
+      "peak_python_bytes": 693491,
+      "html_bytes": 5553
+    },
+    {
+      "tests": 10000,
+      "xml_seconds": 0.17710325000000182,
+      "baseline_load_seconds": 0.2122578749999917,
+      "compare_seconds": 0.15313479099999938,
+      "html_seconds": 0.0002905420000018921,
+      "total_seconds": 0.5427864579999948,
+      "peak_python_bytes": 6803146,
+      "html_bytes": 5556
+    },
+    {
+      "tests": 100000,
+      "xml_seconds": 2.2981234589999957,
+      "baseline_load_seconds": 3.182645374999993,
+      "compare_seconds": 2.967919750000007,
+      "html_seconds": 0.0030444159999944986,
+      "total_seconds": 8.45173299999999,
+      "peak_python_bytes": 73778833,
+      "html_bytes": 5559
+    }
+  ]
+}

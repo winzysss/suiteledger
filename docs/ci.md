@@ -29,6 +29,8 @@ gh run download RUN_ID --pattern 'junit-*' --dir junit
 
 The report root has one directory per artifact. The last hyphen separates the environment from the shard, so `junit-linux-py312-1` uses the environment `linux-py312` and the shard `1`. Use numeric shard labels for a consistent naming scheme.
 
+For a single unsharded platform, one directory such as `junit-linux-1/` is enough. For two Linux shards and one Windows job, use the layout below. Each shard must run a disjoint subset of the environment's tests and upload under its own name. See the [runnable platform matrix](../.github/workflows/demo.yml) and the [configuration with two Linux shards](../examples/baseline/suiteledger.toml).
+
 ```text
 junit/
   junit-linux-1/junit.xml
@@ -88,6 +90,8 @@ Use report-only mode to see how the comparison behaves before making it a requir
 Download the artifact and open the HTML in a browser. The report lists baseline, executed, and skipped test counts by environment. Filter the changes by environment, change type, or text. The standalone file includes test names, so share it with people who can see that test inventory.
 
 Remove `report-only` once the baseline is reviewed and the comparison is ready to block merges. The action then fails for missing and newly skipped tests.
+
+For pull requests, [compare against the target branch's trusted baseline](reviewing-baselines.md). The job summary is visible on the check without a write-enabled token.
 
 ### Run the CLI in other CI systems
 

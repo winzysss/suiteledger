@@ -1,0 +1,46 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "results": [
+    {
+      "tests": 100,
+      "xml_seconds": 0.005052200001955498,
+      "baseline_load_seconds": 0.0020806999964406714,
+      "compare_seconds": 0.0009669999999459833,
+      "html_seconds": 0.0004642999992938712,
+      "total_seconds": 0.008564199997636024,
+      "peak_python_bytes": 126007,
+      "html_bytes": 5550
+    },
+    {
+      "tests": 1000,
+      "xml_seconds": 0.014861399999062996,
+      "baseline_load_seconds": 0.015419400006067008,
+      "compare_seconds": 0.010108099995704833,
+      "html_seconds": 0.0002565000031609088,
+      "total_seconds": 0.040645400003995746,
+      "peak_python_bytes": 693491,
+      "html_bytes": 5553
+    },
+    {
+      "tests": 10000,
+      "xml_seconds": 0.1409505999981775,
+      "baseline_load_seconds": 0.15492290000111097,
+      "compare_seconds": 0.11126520000107121,
+      "html_seconds": 0.0002001999964704737,
+      "total_seconds": 0.40733889999683015,
+      "peak_python_bytes": 6803142,
+      "html_bytes": 5556
+    },
+    {
+      "tests": 100000,
+      "xml_seconds": 2.2297322000013082,
+      "baseline_load_seconds": 3.660749399998167,
+      "compare_seconds": 2.43108690000372,
+      "html_seconds": 0.0012465999971027486,
+      "total_seconds": 8.322815100000298,
+      "peak_python_bytes": 73779025,
+      "html_bytes": 5559
+    }
+  ]
+}

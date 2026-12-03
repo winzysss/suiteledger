@@ -80,4 +80,10 @@ Checking `examples/baseline/suiteledger.toml` with the same baseline produces ex
 
 Use `--format json` for machine-readable findings, `--format markdown` for CI summaries, or `--format html --out suiteledger.html` for a searchable report that opens offline. Relative report patterns default to the config directory. Use `--report-root` when reports are collected elsewhere.
 
+## Choosing a reporter or reviewing a pull request
+
+Check the [reporter compatibility matrix](docs/frameworks.md) for tested versions, sample sizes and known limitations. Keep the base branch's inventory separate when [checking pull requests](docs/reviewing-baselines.md).
+
+For teams evaluating coding agents, the [seven-scenario pilot](research/README.md) shows which test edits are visible in JUnit, including a weakened assertion that keeps its original test identity.
+
 MIT licensed. [Report an issue](https://github.com/winzysss/suiteledger/issues) or see [how to contribute](CONTRIBUTING.md).

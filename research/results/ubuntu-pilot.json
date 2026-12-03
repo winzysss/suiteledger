@@ -1,0 +1,159 @@
+{
+  "dataset": "synthetic",
+  "model": null,
+  "api_cost_usd": 0,
+  "model_tokens": 0,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "pytest": "9.2.0",
+  "results": [
+    {
+      "scenario": "unchanged",
+      "expected_kinds": [],
+      "unexpected_scope_loss": false,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": true,
+        "blocking": 0,
+        "changes": []
+      }
+    },
+    {
+      "scenario": "filter",
+      "expected_kinds": [
+        "missing"
+      ],
+      "unexpected_scope_loss": true,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": false,
+        "blocking": 1,
+        "changes": [
+          {
+            "kind": "missing",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_empty",
+            "executed_elsewhere": []
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "skip",
+      "expected_kinds": [
+        "newly_skipped"
+      ],
+      "unexpected_scope_loss": true,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": false,
+        "blocking": 1,
+        "changes": [
+          {
+            "kind": "newly_skipped",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_empty",
+            "executed_elsewhere": []
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "unintentional_removal",
+      "expected_kinds": [
+        "missing"
+      ],
+      "unexpected_scope_loss": true,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": false,
+        "blocking": 1,
+        "changes": [
+          {
+            "kind": "missing",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_empty",
+            "executed_elsewhere": []
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "intentional_retirement",
+      "expected_kinds": [
+        "missing"
+      ],
+      "unexpected_scope_loss": false,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": false,
+        "blocking": 1,
+        "changes": [
+          {
+            "kind": "missing",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_empty",
+            "executed_elsewhere": []
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "rename",
+      "expected_kinds": [
+        "added",
+        "missing"
+      ],
+      "unexpected_scope_loss": false,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": false,
+        "blocking": 1,
+        "changes": [
+          {
+            "kind": "missing",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_empty",
+            "executed_elsewhere": []
+          },
+          {
+            "kind": "added",
+            "environment": "target",
+            "classname": "test_storage",
+            "suite": [],
+            "name": "test_new_name",
+            "executed_elsewhere": []
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "assertion_weakened",
+      "expected_kinds": [],
+      "unexpected_scope_loss": false,
+      "pytest_exit": 0,
+      "comparison": {
+        "schema": 1,
+        "ok": true,
+        "blocking": 0,
+        "changes": []
+      }
+    }
+  ]
+}

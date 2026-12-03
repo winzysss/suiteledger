@@ -1,5 +1,6 @@
-include CONTRIBUTING.md CHANGELOG.md
+include CONTRIBUTING.md CHANGELOG.md PROJECT_STATUS.md SECURITY.md
 recursive-include examples *.toml *.xml *.json *.py
 recursive-include tests *.py
 recursive-include docs *.md
+recursive-include research *.md *.py *.json
 include tools/build_windows.py tools/windows_entry.py

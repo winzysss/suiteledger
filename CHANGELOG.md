@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Count named, disabled GoogleTest cases as skipped and keep completed failed cases that later recorded a skip as executed. Regenerate a GoogleTest baseline after reviewing any corrected outcomes.
+- Reject a case nested inside another case instead of losing its original identity.
+- Launch the GitHub Action with Python's safe-path option so the working directory is excluded from implicit module lookup.
+- Stop formatting additional Markdown rows once the GitHub job summary would exceed the size budget. The CLI still emits full reports.
+- Add a tested reporter matrix, a guarded pull request baseline example and reproducible three-platform performance and synthetic pilot data.
+
 ## 0.5.0
 
 - Export a standalone HTML comparison with environment totals, test search, and filters for environment and change type.
