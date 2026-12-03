@@ -43,4 +43,4 @@ runs:
         SUITELEDGER_HTML_REPORT: ${{ inputs.html-report }}
       run: |
         export PYTHONPATH="$SUITELEDGER_SOURCE/src"
-        python -m suiteledger.github
+        python -P -m suiteledger.github
