@@ -26,7 +26,7 @@ def run() -> int:
         if html_path:
             write_output(Path(html_path), render_html(comparison), comparison.sources, "report")
         status = int(any(change.kind in BLOCKING for change in comparison.changes))
-        report = render(comparison.changes, "markdown")
+        report = render(comparison.changes, "markdown", markdown_byte_limit=SUMMARY_LIMIT)
     except (InputError, OSError, RuntimeError) as exc:
         status = 2
         items = (
@@ -36,12 +36,6 @@ def run() -> int:
         report = "## SuiteLedger\n\nUnable to compare reports.\n\n"
         report += "".join(f"- {item}\n" for item in items)
 
-    if len(report.encode("utf-8")) > SUMMARY_LIMIT:
-        report = (
-            "\n".join(report.splitlines()[:3])
-            + "\n\nDetails exceeded GitHub's summary size limit. "
-            "Use the HTML report or run the CLI with --format json for the full report.\n"
-        )
     if status == 1 and report_only == "true":
         report += "\nReport-only mode kept this step successful.\n"
         print("::warning title=SuiteLedger::Test scope changed. See the job summary for details.")

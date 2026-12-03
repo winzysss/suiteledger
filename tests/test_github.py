@@ -5,10 +5,26 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from suiteledger.cli import render
+from suiteledger.model import Case, Change
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class GitHubTests(unittest.TestCase):
+    def test_markdown_summary_limit_preserves_counts_and_full_cli_report(self):
+        changes = [
+            Change("missing", "linux", Case("storage", (), f"réad_{i}"), ())
+            for i in range(12)
+        ]
+        full = render(changes, "markdown")
+        size = len(full.encode("utf-8"))
+        self.assertEqual(render(changes, "markdown", markdown_byte_limit=size), full)
+        summary = render(changes, "markdown", markdown_byte_limit=size - 1)
+        self.assertIn("12 blocking changes, 12 total changes", summary)
+        self.assertIn("Details exceeded", summary)
+        self.assertNotIn("| Change |", summary)
+
     def run_action(self, example: str, report_root: Path, **action_env):
         with TemporaryDirectory() as directory:
             summary = Path(directory) / "summary"

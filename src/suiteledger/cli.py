@@ -45,7 +45,7 @@ def markdown_code(value: str) -> str:
     return f"{fence} {escaped} {fence}"
 
 
-def render(changes: list[Change], output_format: str) -> str:
+def render(changes: list[Change], output_format: str, *, markdown_byte_limit: int | None = None) -> str:
     blocked = sum(change.kind in BLOCKING for change in changes)
     if output_format == "json":
         return json.dumps(
@@ -62,11 +62,20 @@ def render(changes: list[Change], output_format: str) -> str:
         if changes:
             lines += ["", "| Change | Environment | Test | Executed elsewhere |",
                       "| --- | --- | --- | --- |"]
+        size = sum(len(line) + 1 for line in lines)
         for change in changes:
             fields = [change.kind, change.environment, display_case(change.case)]
             fields = [markdown_code(value) for value in fields]
             fields.append(", ".join(map(markdown_code, change.executed_elsewhere)) or "-")
-            lines.append("| " + " | ".join(fields) + " |")
+            row = "| " + " | ".join(fields) + " |"
+            if markdown_byte_limit is not None:
+                size += len(row.encode("utf-8")) + 1
+                if size > markdown_byte_limit:
+                    return (
+                        f"## SuiteLedger\n\n{summary}\n\nDetails exceeded GitHub's summary size limit. "
+                        "Use the HTML report or run the CLI with --format json for the full report.\n"
+                    )
+            lines.append(row)
     else:
         lines = [f"SuiteLedger: {summary}"]
         for change in changes:
