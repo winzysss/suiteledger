@@ -182,7 +182,7 @@ def render_html(comparison: Comparison) -> str:
   <main>
     <header>
       <h1>SuiteLedger test execution report</h1>
-      <p><span class="status {status_class}">{verdict}</span> · {total} total changes</p>
+      <p><span class="status {status_class}">{verdict}</span> · {total} total change{"s" if total != 1 else ""}</p>
     </header>
     <section aria-labelledby="environments">
       <h2 id="environments">Environment coverage</h2>

@@ -77,6 +77,22 @@ class JUnitTests(TemporaryFiles):
         report.write_bytes(xml(testcase("test_alpha")).encode("utf-16"))
         self.assertEqual(read_junit(report), {ALPHA: False})
 
+    def test_google_test_suppression_and_skip_after_failure(self):
+        sample = xml(
+            '<testcase classname="app" name="test_alpha" status="notrun" result="suppressed"/>',
+            '<testcase classname="app" name="test_beta" status="run" result="completed">'
+            '<failure/><skipped/></testcase>',
+        )
+        inventory = read_junit(self.write("gtest.xml", sample))
+        self.assertEqual(inventory, {ALPHA: True, BETA: False})
+        self.assertEqual(compare({"ci": {ALPHA: False, BETA: False}}, {"ci": inventory}),
+                         [Change("newly_skipped", "ci", ALPHA, ())])
+
+    def test_nested_suite_cannot_replace_the_active_testcase(self):
+        report = xml(testcase("outer", "<testsuites>" + xml(testcase("inner")) + "</testsuites>"))
+        with self.assertRaisesRegex(InputError, "nested suite or case"):
+            read_junit(self.write("nested.xml", report))
+
 
 class InventoryTests(TemporaryFiles):
     def test_overlapping_globs_deduplicate_within_shard(self):

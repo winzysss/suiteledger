@@ -23,6 +23,12 @@ classifiers = [
 [project.scripts]
 suiteledger = "suiteledger.cli:main"
 
+[project.urls]
+Homepage = "https://winzysss.github.io/suiteledger/"
+Repository = "https://github.com/winzysss/suiteledger"
+Documentation = "https://github.com/winzysss/suiteledger/blob/main/docs/ci.md"
+Issues = "https://github.com/winzysss/suiteledger/issues"
+
 [tool.setuptools.dynamic]
 version = {attr = "suiteledger.__version__"}
 

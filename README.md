@@ -4,7 +4,9 @@
 [![Cross-platform demo](https://github.com/winzysss/suiteledger/actions/workflows/demo.yml/badge.svg)](https://github.com/winzysss/suiteledger/actions/workflows/demo.yml)
 [![Release](https://img.shields.io/github/v/release/winzysss/suiteledger)](https://github.com/winzysss/suiteledger/releases/latest)
 
-**A passing CI job can forget to run a test. SuiteLedger tells you which test and on which platform.**
+**Your CI passed. But did all your tests actually run?**
+
+SuiteLedger compares JUnit XML against a reviewed baseline and reports which tests disappeared or became skipped on each CI platform. Line coverage measures the code exercised by a run. SuiteLedger checks which expected tests supplied that evidence.
 
 | Job | Tests that ran | What CI reports |
 | --- | --- | --- |
