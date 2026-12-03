@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Export a standalone HTML comparison with environment totals, test search, and filters for environment and change type.
+- Use `report-only` in GitHub Actions to see test scope changes before enforcing them. Comparison outputs and invalid-input failures are preserved.
+- Demonstrate report-only and enforcing checks on the same Windows test regression and attach the HTML report to the run.
+
 ## 0.4.0
 
 - Generate configuration and a baseline from a complete JUnit run with `suiteledger init --report-root junit`.

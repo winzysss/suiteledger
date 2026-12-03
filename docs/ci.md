@@ -55,7 +55,7 @@ Add these steps to your aggregation job after checking out your repository. Set 
   with:
     pattern: junit-*
     path: junit
-- uses: winzysss/suiteledger@v0.4.0
+- uses: winzysss/suiteledger@v0.5.0
   with:
     config: .suiteledger/suiteledger.toml
     baseline: .suiteledger/suite-baseline.json
@@ -64,10 +64,37 @@ Add these steps to your aggregation job after checking out your repository. Set 
 
 The action exposes an `exit-code` output and writes findings to the job summary. Keep `merge-multiple` disabled so reports land under their separate artifact names. Use `if: ${{ !cancelled() }}` on the aggregation job if it should check evidence after a shard fails.
 
+### Start in report-only mode
+
+Use report-only mode to see how the comparison behaves before making it a required check. The action records the same comparison exit code, adds a warning to the run, and keeps the step successful when expected tests go missing or become skipped. Invalid reports or a failed export still make the step fail.
+
+```yaml
+- uses: winzysss/suiteledger@v0.5.0
+  id: suiteledger
+  with:
+    config: .suiteledger/suiteledger.toml
+    baseline: .suiteledger/suite-baseline.json
+    report-root: junit
+    report-only: 'true'
+    html-report: suiteledger.html
+- uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+  if: ${{ !cancelled() && (steps.suiteledger.outputs.exit-code == '0' || steps.suiteledger.outputs.exit-code == '1') }}
+  with:
+    name: suiteledger-report
+    path: suiteledger.html
+    if-no-files-found: error
+```
+
+Download the artifact and open the HTML in a browser. The report lists baseline, executed, and skipped test counts by environment. Filter the changes by environment, change type, or text. The standalone file includes test names, so share it with people who can see that test inventory.
+
+Remove `report-only` once the baseline is reviewed and the comparison is ready to block merges. The action then fails for missing and newly skipped tests.
+
+### Run the CLI in other CI systems
+
 For a shell-based CI job, install the wheel and use the CLI directly.
 
 ```sh
-suiteledger check --config .suiteledger/suiteledger.toml --baseline .suiteledger/suite-baseline.json --report-root junit --format markdown
+suiteledger check --config .suiteledger/suiteledger.toml --baseline .suiteledger/suite-baseline.json --report-root junit --format html --out suiteledger.html
 ```
 
 When changes to the test matrix or inventory are intentional, update the configuration as needed and regenerate the baseline with `suiteledger snapshot` from a fresh, complete run. Review and commit the diff. The [live workflow](../.github/workflows/demo.yml) exercises report upload, initialization, and a comparison with a missing Windows test.

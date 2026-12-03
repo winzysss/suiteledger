@@ -7,8 +7,9 @@ from tempfile import NamedTemporaryFile
 
 from . import __version__
 from .demo import demo_changes
-from .inputs import SCHEMA, read_inventory, read_snapshot, snapshot_json
-from .model import BLOCKING, Case, Change, InputError, compare
+from .inputs import SCHEMA, read_inventory, snapshot_json
+from .model import BLOCKING, Case, Change, InputError
+from .report import load_comparison, render_html
 from .setup import initialize
 
 
@@ -26,9 +27,15 @@ def atomic_write(path: Path, contents: str):
             temporary.unlink(missing_ok=True)
 
 
+def write_output(path: Path, contents: str, sources: set[Path], label: str):
+    destination = path.resolve()
+    if destination in sources:
+        raise InputError(f"{label} output would overwrite an input file")
+    atomic_write(destination, contents)
+
+
 def display_case(case: Case) -> str:
-    owner = case.classname or " / ".join(case.suite) or "(unnamed suite)"
-    return json.dumps(f"{owner}::{case.name}", ensure_ascii=True)[1:-1]
+    return json.dumps(case.label(), ensure_ascii=True)[1:-1]
 
 
 def markdown_code(value: str) -> str:
@@ -85,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     check = commands.add_parser("check", help="compare current XML reports against a baseline")
     check.add_argument("--config", required=True, type=Path)
     check.add_argument("--baseline", required=True, type=Path)
-    check.add_argument("--format", choices=["text", "json", "markdown"], default="text")
+    check.add_argument("--format", choices=["text", "json", "markdown", "html"], default="text")
+    check.add_argument("--out", type=Path, help="write the report to this file")
 
     for command in (snapshot, check):
         command.add_argument("--report-root", type=Path, help="resolve report patterns under this directory")
@@ -107,21 +115,25 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Created {args.out_dir / 'suiteledger.toml'} and {args.out_dir / 'suite-baseline.json'}")
             return 0
 
-        current, sources = read_inventory(args.config, args.report_root)
         if args.command == "snapshot":
+            current, sources = read_inventory(args.config, args.report_root)
             document = snapshot_json(current)
             if args.out is None:
                 sys.stdout.write(document)
             else:
-                destination = args.out.resolve()
-                if destination in sources:
-                    raise InputError("snapshot output would overwrite an input file")
-                atomic_write(destination, document)
+                write_output(args.out, document, sources, "snapshot")
             return 0
 
-        changes = compare(read_snapshot(args.baseline), current)
-        sys.stdout.write(render(changes, args.format))
-        return int(any(change.kind in BLOCKING for change in changes))
+        comparison = load_comparison(args.config, args.baseline, args.report_root)
+        if args.format == "html":
+            document = render_html(comparison)
+        else:
+            document = render(comparison.changes, args.format)
+        if args.out is None:
+            sys.stdout.write(document)
+        else:
+            write_output(args.out, document, comparison.sources, "report")
+        return int(any(change.kind in BLOCKING for change in comparison.changes))
     except (InputError, OSError, RuntimeError) as exc:
         print(f"suiteledger: {exc}", file=sys.stderr)
         return 2

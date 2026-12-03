@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GitHubTests(unittest.TestCase):
-    def run_action(self, example: str, report_root: Path):
+    def run_action(self, example: str, report_root: Path, **action_env):
         with TemporaryDirectory() as directory:
             summary = Path(directory) / "summary"
             output = Path(directory) / "output"
@@ -22,6 +22,7 @@ class GitHubTests(unittest.TestCase):
                     "SUITELEDGER_REPORT_ROOT": str(report_root),
                     "GITHUB_STEP_SUMMARY": str(summary),
                     "GITHUB_OUTPUT": str(output),
+                    **action_env,
                 },
                 capture_output=True,
                 text=True,
@@ -39,6 +40,27 @@ class GitHubTests(unittest.TestCase):
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertIn(detail, summary)
                 self.assertEqual(output, f"exit-code={code}\n")
+
+    def test_report_only_writes_html_and_preserves_finding_output(self):
+        with TemporaryDirectory() as directory:
+            html = Path(directory) / "report.html"
+            result, summary, output = self.run_action(
+                "current", ROOT / "examples/current",
+                SUITELEDGER_REPORT_ONLY="true", SUITELEDGER_HTML_REPORT=str(html),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Report-only mode", summary)
+            self.assertIn("::warning", result.stdout)
+            self.assertEqual(output, "exit-code=1\n")
+            self.assertIn("test_lock_release", html.read_text(encoding="utf-8"))
+
+    def test_report_only_preserves_input_error(self):
+        result, summary, output = self.run_action(
+            "current", ROOT, SUITELEDGER_REPORT_ONLY="true"
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unable to compare reports", summary)
+        self.assertEqual(output, "exit-code=2\n")
 
     def test_action_preserves_input_error(self):
         result, summary, output = self.run_action("current", ROOT)

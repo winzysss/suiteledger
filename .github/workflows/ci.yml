@@ -69,8 +69,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Version check failed' }
           & $exe demo
           if ($LASTEXITCODE -ne 0) { throw 'Demo failed' }
-          & $exe check --config examples/current/suiteledger.toml --baseline examples/expected.json
+          & $exe check --config examples/current/suiteledger.toml --baseline examples/expected.json --format html --out suiteledger-report.html
           if ($LASTEXITCODE -ne 1) { throw 'Expected the sample comparison to find test scope drift' }
+          if (!(Select-String -LiteralPath suiteledger-report.html -SimpleMatch 'test_lock_release' -Quiet)) {
+            throw 'Expected the generated HTML to contain the missing test'
+          }
           exit 0
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

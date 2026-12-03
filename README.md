@@ -18,7 +18,7 @@
 
 ## Try the offline demo
 
-On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.4.0/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
+On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.5.0/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
 
 After installing the Python wheel, run the same example with `suiteledger demo`. To use the portable executable from PowerShell, pass a subcommand such as `./SuiteLedger-windows-x64.exe check --help`.
 
@@ -29,19 +29,21 @@ After installing the Python wheel, run the same example with `suiteledger demo`.
 3. Download future runs into the same layout and add this step to the aggregation job. It writes findings to the job summary and fails if an expected test goes missing or becomes skipped.
 
 ```yaml
-- uses: winzysss/suiteledger@v0.4.0
+- uses: winzysss/suiteledger@v0.5.0
   with:
     config: .suiteledger/suiteledger.toml
     baseline: .suiteledger/suite-baseline.json
     report-root: junit
 ```
 
+Add `report-only: 'true'` to try the action without failing the step for missing or newly skipped tests. The action still records exit code `1` in its output and fails for invalid evidence. Set `html-report: suiteledger.html` to save a standalone report with environment counts, test search, and filters. The [CI guide](docs/ci.md#start-in-report-only-mode) shows how to attach it to a workflow run.
+
 ## Run locally
 
 Install the wheel with Python 3.11 or later. SuiteLedger has no runtime dependencies.
 
 ```sh
-python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.4.0/suiteledger-0.4.0-py3-none-any.whl
+python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.5.0/suiteledger-0.5.0-py3-none-any.whl
 ```
 
 For the example below, run from a checkout of this repository.
@@ -74,6 +76,6 @@ Checking `examples/baseline/suiteledger.toml` with the same baseline produces ex
 - Nested suites and namespaced XML are accepted. DTDs are rejected. Each XML file is limited to 32 MiB and 128 nesting levels.
 - If you intentionally remove or add tests, regenerate the baseline, inspect the diff and review it alongside the test changes. Adding or renaming an environment also requires an updated baseline.
 
-Use `--format json` for machine-readable findings or `--format markdown` for CI summaries. Relative report patterns default to the config directory. Use `--report-root` when reports are collected elsewhere.
+Use `--format json` for machine-readable findings, `--format markdown` for CI summaries, or `--format html --out suiteledger.html` for a searchable report that opens offline. Relative report patterns default to the config directory. Use `--report-root` when reports are collected elsewhere.
 
 MIT licensed. [Report an issue](https://github.com/winzysss/suiteledger/issues) or see [how to contribute](CONTRIBUTING.md).

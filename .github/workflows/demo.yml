@@ -71,7 +71,22 @@ jobs:
         with:
           name: filtered-windows
           path: junit/junit-windows-1
-      - name: A Windows test went missing
+      - name: Report the missing Windows test without blocking
+        id: report
+        uses: ./
+        with:
+          config: .suiteledger/suiteledger.toml
+          baseline: .suiteledger/suite-baseline.json
+          report-root: junit
+          report-only: 'true'
+          html-report: index.html
+      - name: Store the HTML report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: suiteledger-demo-report
+          path: index.html
+          if-no-files-found: error
+      - name: Block on the same missing Windows test
         id: drift
         continue-on-error: true
         uses: ./
@@ -81,6 +96,10 @@ jobs:
           report-root: junit
       - name: Verify the action blocked the filtered run
         env:
+          REPORT_EXIT_CODE: ${{ steps.report.outputs.exit-code }}
+          REPORT_OUTCOME: ${{ steps.report.outcome }}
           DRIFT_EXIT_CODE: ${{ steps.drift.outputs.exit-code }}
           DRIFT_OUTCOME: ${{ steps.drift.outcome }}
-        run: test "$DRIFT_EXIT_CODE" = 1 && test "$DRIFT_OUTCOME" = failure
+        run: |
+          test "$REPORT_EXIT_CODE" = 1 && test "$REPORT_OUTCOME" = success
+          test "$DRIFT_EXIT_CODE" = 1 && test "$DRIFT_OUTCOME" = failure

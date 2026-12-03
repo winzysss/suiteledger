@@ -15,6 +15,10 @@ class Case:
     def fields(self) -> dict:
         return {"classname": self.classname, "suite": list(self.suite), "name": self.name}
 
+    def label(self) -> str:
+        owner = self.classname or " / ".join(self.suite) or "(unnamed suite)"
+        return f"{owner}::{self.name}"
+
 
 # True indicates an explicit <skipped> outcome.
 Inventory = dict[str, dict[Case, bool]]
