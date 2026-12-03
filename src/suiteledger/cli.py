@@ -9,6 +9,7 @@ from . import __version__
 from .demo import demo_changes
 from .inputs import SCHEMA, read_inventory, read_snapshot, snapshot_json
 from .model import BLOCKING, Case, Change, InputError, compare
+from .setup import initialize
 
 
 def atomic_write(path: Path, contents: str):
@@ -89,12 +90,21 @@ def main(argv: list[str] | None = None) -> int:
     for command in (snapshot, check):
         command.add_argument("--report-root", type=Path, help="resolve report patterns under this directory")
 
+    init = commands.add_parser("init", help="create a configuration and baseline from JUnit artifacts")
+    init.add_argument("--report-root", required=True, type=Path)
+    init.add_argument("--out-dir", type=Path, default=Path(".suiteledger"), help="new setup directory")
+
     commands.add_parser("demo", help="run an offline comparison using sample JUnit reports")
     args = parser.parse_args(argv)
     try:
         if args.command == "demo":
             print("Both sample test jobs passed. SuiteLedger found a missing Windows test.\n")
             sys.stdout.write(render(demo_changes(), "text"))
+            return 0
+
+        if args.command == "init":
+            initialize(args.report_root, args.out_dir)
+            print(f"Created {args.out_dir / 'suiteledger.toml'} and {args.out_dir / 'suite-baseline.json'}")
             return 0
 
         current, sources = read_inventory(args.config, args.report_root)

@@ -18,43 +18,30 @@
 
 ## Try the offline demo
 
-On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.3.1/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
+On Windows x64, download and extract [SuiteLedger-windows-x64.zip](https://github.com/winzysss/suiteledger/releases/download/v0.4.0/SuiteLedger-windows-x64.zip) and double-click the executable. It opens a console and shows the missing-test example using bundled sample JUnit data. It requires no Python installation.
 
 After installing the Python wheel, run the same example with `suiteledger demo`. To use the portable executable from PowerShell, pass a subcommand such as `./SuiteLedger-windows-x64.exe check --help`.
 
 ## Add it to GitHub Actions
 
-Download your JUnit XML artifacts from the test jobs, then add this step to the job that aggregates them. The action writes findings to the workflow summary and fails the step if test scope shrinks.
+1. Collect JUnit XML from a complete, known-good CI run under `junit/`, keeping one `junit-ENVIRONMENT-SHARD` directory per artifact. See the [CI guide](docs/ci.md) for a download command and example layout.
+2. [Install SuiteLedger](#run-locally), then run `suiteledger init --report-root junit` from your checkout. Check that every expected environment and shard is represented, then commit both generated files in `.suiteledger/`.
+3. Download future runs into the same layout and add this step to the aggregation job. It writes findings to the job summary and fails if an expected test goes missing or becomes skipped.
 
 ```yaml
-- uses: winzysss/suiteledger@v0.3.1
+- uses: winzysss/suiteledger@v0.4.0
   with:
-    config: suiteledger.toml
-    baseline: suite-baseline.json
+    config: .suiteledger/suiteledger.toml
+    baseline: .suiteledger/suite-baseline.json
     report-root: junit
 ```
-
-Use a stable environment name for each operating system or runtime and a separate artifact for each shard. Tests can move between shards inside the same environment.
-
-```toml
-schema = 1
-
-[environments.linux.shards]
-one = ["junit-linux-1/**/*.xml"]
-two = ["junit-linux-2/**/*.xml"]
-
-[environments.windows.shards]
-one = ["junit-windows-1/**/*.xml"]
-```
-
-Then create the baseline from a successful run and commit it alongside the TOML. See the [CI integration guide](docs/ci.md) for the complete setup, including how to bootstrap the baseline.
 
 ## Run locally
 
 Install the wheel with Python 3.11 or later. SuiteLedger has no runtime dependencies.
 
 ```sh
-python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.3.1/suiteledger-0.3.1-py3-none-any.whl
+python -m pip install https://github.com/winzysss/suiteledger/releases/download/v0.4.0/suiteledger-0.4.0-py3-none-any.whl
 ```
 
 For the example below, run from a checkout of this repository.
@@ -74,7 +61,7 @@ Checking `examples/baseline/suiteledger.toml` with the same baseline produces ex
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | Snapshot written or no missing or newly skipped tests |
+| 0 | Setup or snapshot written, or no missing or newly skipped tests |
 | 1 | At least one expected test went missing or became skipped |
 | 2 | Invalid invocation, invalid inputs, or incomplete shard evidence |
 

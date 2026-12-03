@@ -48,9 +48,15 @@ def read_inventory(config: Path, report_root: Path | None = None) -> tuple[Inven
     if not root.is_dir():
         raise InputError(f"report root is not a directory: {root}")
 
-    environments = named_entries(settings["environments"], "environments")
+    inventory, sources = collect_inventory(settings["environments"], root)
+    sources.add(config)
+    return inventory, sources
+
+
+def collect_inventory(environments: object, root: Path) -> tuple[Inventory, set[Path]]:
+    environments = named_entries(environments, "environments")
     inventory = {}
-    sources = {config}
+    sources = set()
     locations = {}
     missing_evidence = []
     for environment, settings in sorted(environments.items()):

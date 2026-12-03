@@ -18,10 +18,13 @@ jobs:
         include:
           - os: ubuntu-latest
             label: linux
+            artifact: junit-linux-1
           - os: windows-latest
             label: windows-clean
+            artifact: junit-windows-1
           - os: windows-latest
             label: windows-filtered
+            artifact: filtered-windows
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -37,7 +40,7 @@ jobs:
         run: python -m pytest examples/live -q --junitxml=junit.xml -k "not test_empty_file"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: junit-${{ matrix.label }}
+          name: ${{ matrix.artifact }}
           path: junit.xml
           if-no-files-found: error
 
@@ -52,21 +55,30 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: junit-*
-          path: julog
+          path: junit
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Generate the configuration and baseline from a complete run
+        run: PYTHONPATH=src python -m suiteledger init --report-root junit
       - name: All expected tests ran
         uses: ./
         with:
-          config: examples/live/clean.toml
-          baseline: examples/live/expected.json
-          report-root: julog
+          config: .suiteledger/suiteledger.toml
+          baseline: .suiteledger/suite-baseline.json
+          report-root: junit
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: filtered-windows
+          path: junit/junit-windows-1
       - name: A Windows test went missing
         id: drift
         continue-on-error: true
         uses: ./
         with:
-          config: examples/live/drift.toml
-          baseline: examples/live/expected.json
-          report-root: julog
+          config: .suiteledger/suiteledger.toml
+          baseline: .suiteledger/suite-baseline.json
+          report-root: junit
       - name: Verify the action blocked the filtered run
         env:
           DRIFT_EXIT_CODE: ${{ steps.drift.outputs.exit-code }}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Generate configuration and a baseline from a complete JUnit run with `suiteledger init --report-root junit`.
+- Document the upload and download steps and exercise generated setup in the live Windows and Linux demo.
+
 ## 0.3.1
 
 - Add an offline demo that shows a test going missing on Windows.

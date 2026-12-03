@@ -1,7 +1,0 @@
-schema = 1
-
-[environments.linux.shards]
-all = ["junit-linux/junit.xml"]
-
-[environments.windows.shards]
-all = ["junit-windows-filtered/junit.xml"]
