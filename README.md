@@ -12,7 +12,7 @@
 | Windows | Writes a file | Pass |
 | SuiteLedger | **Opening an empty file went missing on Windows. It still ran on Linux.** | **Fail** |
 
-[See the live Windows and Linux demo](https://github.com/winzysss/suiteledger/actions/workflows/demo.yml). Each pytest job passes. The final job checks both the complete and filtered reports so you can see the difference in its summary.
+[Try the interactive report](https://winzysss.github.io/suiteledger/). Search for `test_empty_file` or filter by Windows to see the missing test. The report comes from a [real Linux and Windows workflow run](https://github.com/winzysss/suiteledger/actions/runs/47089895614).
 
 [SuiteLedger on GitHub Marketplace](https://github.com/marketplace/actions/suiteledger-test-coverage)
 
