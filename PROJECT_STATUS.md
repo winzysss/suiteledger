@@ -1,14 +1,16 @@
 # SuiteLedger project status
 
-Updated 4 December 2026. The public release remains [v0.5.0](https://github.com/winzysss/suiteledger/releases/tag/v0.5.0). The local `research/agent-evaluation-v1` branch prepares v0.5.1, the Anthropic proposal and a standalone experiment. The existing parser and Action fixes remain on public main. [Patch notes](CHANGELOG.md) · [Release preparation](docs/release-0.5.1.md)
+Updated 4 December 2026. The published release is [v0.5.0](https://github.com/winzysss/suiteledger/releases/tag/v0.5.0). The [research branch](https://github.com/winzysss/suiteledger/tree/research/agent-evaluation-v1) prepares v0.5.1, the Anthropic proposal and the evaluation harness. [Changes since main](https://github.com/winzysss/suiteledger/compare/main...research/agent-evaluation-v1) · [Release preparation](docs/release-0.5.1.md)
 
 ## Current verification
 
-The new harness and product suite passed 45 tests on Windows with Python 3.11, 3.12 and 3.14. The previous public main passed [six hosted test jobs and both package builds](https://github.com/winzysss/suiteledger/actions/runs/47161604855). The private candidate still needs its own hosted Linux/macOS run before publication.
+The harness and product suite passed 45 tests on Windows with Python 3.11, 3.12 and 3.14. The [branch CI history](https://github.com/winzysss/suiteledger/actions/workflows/ci.yml?query=branch%3Aresearch%2Fagent-evaluation-v1) records the hosted OS/Python matrix and both package builds. The [branch research workflow](https://github.com/winzysss/suiteledger/actions/workflows/research.yml?query=branch%3Aresearch%2Fagent-evaluation-v1) runs the original pilot, benchmark and full 480-trial scripted replay. Each artifact identifies the platform, and the harness report records the source revision.
 
 At revision `8e52cf0573285e2a85c10cd00d85e598b90112d9`, three scripts each exercised 40 tasks in four arms, for 480 dry trials and 960 submissions. The reference edit satisfied all 40 tasks. The required gate still flagged the four explicitly authorized renames or retirements. Omitting one Windows test triggered an inventory finding in all 160 scripted first submissions. All 160 no-edit controls had green ordinary CI and failed independent task completion. Six archived pilot/benchmark files matched fresh downloads from GitHub. The seven-scenario pytest pilot reproduced its exact findings. [Evidence and replay timings](research/results/2026-12-04-harness-calibration.json)
 
 No real model trial, API spend or new independent adoption was verified. Live trials require confirmed funding, a key, budget approval and assigned reviewers. Two independent review packets can be prepared with the [runner](research/evaluation/README.md). [Application copy and publication plan](research/proposal.md) · [Budget](research/budget.md)
+
+The [integration proposals](community/integration-proposals.md) cover pytest, Click, coverage.py and PyPA build. The [launch drafts](community/launch-drafts.md) are available for maintainer review. External outreach and downstream adoption remain separate milestones.
 
 ## Assessment and decisions
 
