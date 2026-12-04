@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -59,6 +60,16 @@ class EvaluationTests(unittest.TestCase):
                 self.assertEqual(
                     result["merge_eligible"], task["inventory_policy"] == "preserve"
                 )
+
+    def test_report_inventory_accepts_an_aliased_temporary_directory(self):
+        child = self.out / "child"
+        child.mkdir()
+        directory = nullcontext(child / "..")
+        candidate = scoring.starter(run.TASKS["active-total"])
+        with patch.object(scoring, "TemporaryDirectory", return_value=directory):
+            ordinary, inventory = scoring.public_run(candidate)
+        self.assertEqual(ordinary["status"], "passed")
+        self.assertEqual(set(inventory or {}), set(scoring.PROFILES))
 
     def test_only_public_ci_information_reaches_control_feedback(self):
         for arm in run.ARMS:

@@ -160,7 +160,7 @@ def public_run(candidate):
     failures = []
     observed = {}
     with TemporaryDirectory() as directory:
-        root = Path(directory)
+        root = Path(directory).resolve(strict=True)
         for profile, ids in candidate["jobs.json"].items():
             suite = ET.Element("testsuite", name="report")
             for name in ids:
