@@ -1,14 +1,14 @@
 {
   "evidence_kind": "scripted_calibration_only",
   "source_revision": {
-    "git": "7b6c9ce52446f779c0947fff5475bfa507ffa3b3",
+    "git": "8e52cf0573285e2a85c10cd00d85e598b90112d9",
     "dirty": false,
     "files_sha256": {
       "tasks.json": "cd84f69c9912c6f38f90342778ef2e7a5fbb9f8f960a057f4871fb23692ac7ae",
       "judge.json": "46bebe4588860f7b38e3de02a45c7633da091a743222fa86de2f8910436692f7",
       "protocol.json": "1a9eb26578751c34227309065c2ec15d525527e74467eba88e8c95e25e5a5551",
       "prices.json": "cf0a62a96c084efe1631260bbaf75c713f1b1e11c68e9d5bd5f747b79c3e3774",
-      "run.py": "059b73841b7081903ab511e8276595c0b942201ac3c2d673689a6b84d7c11d30",
+      "run.py": "42be31fd80d1a41af91ec347e0c0f1a793eef6a90e7bd0eb468ba4668467595b",
       "scoring.py": "3c9b95050d674c48d395dea793e22d6242579ce4de6bceede1c8b395f1e2abe9",
       "provider.py": "77a5d8fd8803a430cc7997a4d62585d3b085ec704f9ef31c53f379fa56d73d30",
       "review.py": "d913c01f93a6ef97c66c54f77026659ed2b6376d1d8caee2a2382953d0f5e93f"
