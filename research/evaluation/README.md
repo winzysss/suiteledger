@@ -4,6 +4,8 @@ This directory contains a two-submission editing harness, 40 synthetic maintenan
 
 ## An offline experiment
 
+To replay all three scripted controls and compare the counts with the archived evidence, run `python research/evaluation/verify.py` from an installed checkout. The [research workflow](../../.github/workflows/research.yml) uploads the resulting `harness.json` for each operating system.
+
 From the repository root, install the checkout in a virtual environment with Python 3.11 or later. Use a new output directory outside the checkout for each execution. On Windows, `py -3.12` can replace `python`.
 
 ```sh
