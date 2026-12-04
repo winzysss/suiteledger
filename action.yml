@@ -1,5 +1,5 @@
 name: SuiteLedger Test Coverage
-description: Catch tests that stop running in one CI environment, even when every job passes.
+description: Compare JUnit XML across CI environments and shards to find missing or newly skipped tests in passing GitHub Actions jobs.
 branding:
   icon: check-square
   color: blue

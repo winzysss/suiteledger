@@ -6,7 +6,7 @@
 
 **Your CI passed. But did all your tests actually run?**
 
-SuiteLedger compares JUnit XML against a reviewed baseline and reports which tests disappeared or became skipped on each CI platform. Line coverage measures the code exercised by a run. SuiteLedger checks which expected tests supplied that evidence.
+SuiteLedger is a GitHub Action and Python CLI for finding missing or newly skipped tests in JUnit XML. It compares each platform's CI reports to a reviewed baseline, even when tests move between shards. Line coverage measures the code exercised by a run. SuiteLedger checks which expected tests supplied that evidence.
 
 | Job | Tests that ran | What CI reports |
 | --- | --- | --- |
@@ -84,6 +84,6 @@ Use `--format json` for machine-readable findings, `--format markdown` for CI su
 
 Check the [reporter compatibility matrix](docs/frameworks.md) for tested versions, sample sizes and known limitations. Keep the base branch's inventory separate when [checking pull requests](docs/reviewing-baselines.md).
 
-For teams evaluating coding agents, the [seven-scenario pilot](research/README.md) shows which test edits are visible in JUnit, including a weakened assertion that keeps its original test identity.
+For teams evaluating coding agents, the [seven-scenario pilot](research/README.md) shows which test edits are visible in JUnit. The [separate evaluation harness](research/evaluation/README.md) pairs an execution check with independent functional tests on 40 synthetic maintenance tasks. You can run it locally without a model account.
 
 MIT licensed. [Report an issue](https://github.com/winzysss/suiteledger/issues) or see [how to contribute](CONTRIBUTING.md).
