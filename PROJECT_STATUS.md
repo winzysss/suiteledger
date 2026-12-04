@@ -1,6 +1,14 @@
 # SuiteLedger project status
 
-Updated 3 December 2026. SuiteLedger tracks whether expected tests ran in each CI environment. The published version is [v0.5.0](https://github.com/winzysss/suiteledger/releases/tag/v0.5.0). The parser correction, Action hardening and summary changes documented in [Unreleased](CHANGELOG.md) are available on main.
+Updated 4 December 2026. The public release remains [v0.5.0](https://github.com/winzysss/suiteledger/releases/tag/v0.5.0). The local `research/agent-evaluation-v1` branch prepares v0.5.1, the Anthropic proposal and a standalone experiment. The existing parser and Action fixes remain on public main. [Patch notes](CHANGELOG.md) · [Release preparation](docs/release-0.5.1.md)
+
+## Current verification
+
+The new harness and product suite passed 45 tests on Windows with Python 3.11, 3.12 and 3.14. The previous public main passed [six hosted test jobs and both package builds](https://github.com/winzysss/suiteledger/actions/runs/47161604855). The private candidate still needs its own hosted Linux/macOS run before publication.
+
+At revision `7b6c9ce52446f779c0947fff5475bfa507ffa3b3`, three scripts each exercised 40 tasks in four arms, for 480 dry trials and 960 submissions. The reference edit satisfied all 40 tasks. The required gate still flagged the four explicitly authorized renames or retirements. Omitting one Windows test triggered an inventory finding in all 160 scripted first submissions. All 160 no-edit controls had green ordinary CI and failed independent task completion. Six archived pilot/benchmark files matched fresh downloads from GitHub. The seven-scenario pytest pilot reproduced its exact findings. [Evidence and replay timings](research/results/2026-12-04-harness-calibration.json)
+
+No real model trial, API spend or new independent adoption was verified. Live trials require confirmed funding, a key, budget approval and assigned reviewers. Two independent review packets can be prepared with the [runner](research/evaluation/README.md). [Application copy and publication plan](research/proposal.md) · [Budget](research/budget.md)
 
 ## Assessment and decisions
 
@@ -13,7 +21,7 @@ Updated 3 December 2026. SuiteLedger tracks whether expected tests ran in each C
 | Security | XML input has per-file limits. Generated HTML escapes test data. A trusted gate still depends on trusted config and truthful reports. | Action uses safe module lookup. Keep secrets out of untrusted jobs and review baseline updates. [Security and reporting](SECURITY.md) |
 | Usability | The live example shows a Windows-only loss in a passing matrix. The portable executable and wheel work without setting up a service. | [Live report](https://winzysss.github.io/suiteledger/) · [install](README.md#run-locally) · [troubleshooting](docs/reviewing-baselines.md#triage-a-failed-check) |
 | Growth | The Marketplace listing, Pages and a merged OSSDrop entry are public. Production use in another repository has yet to be confirmed. | Prioritize one opt-in report-only integration and time to a first interpretable result. [Directory entry](https://github.com/OSSDrop/OSSDrop/pull/151) |
-| Research | Seven predeclared tasks calibrated the detector on three hosted OSes. Real-agent trials and human adjudication are pending. | [Pilot, raw measurements and methodology](research/README.md) |
+| Research | The historical pytest detector pilot is reproducible. The editing harness has frozen synthetic tasks, independent functional checks, four arms, bounded inference and a separate blinded-review export. Real-agent trials and human adjudication are pending. | [Pilot and methodology](research/README.md) |
 
 ## Architecture and contribution
 
@@ -30,11 +38,11 @@ The upstream GitHub repository has issue reporting, Discussions and documentatio
 | P1 | Resource use | The baseline measurements cover 100 to 100,000 identities. Full-diff HTML and total-input resource ceilings need additional representative data before choosing limits. |
 | P2 | Onboarding, reporters and distribution | Publish a simple live example and a reporter matrix with explicit boundaries. Validate a fresh report-only integration with a consenting maintainer. Confirm a named package can be published on TestPyPI before requesting a production upload. |
 | P2 | Discovery and contribution | A verified external workflow or an explicit maintainer confirmation counts as an adoption milestone. Directory submissions and release downloads remain distinct. |
-| P3 | Research | Free calibration is complete. Freeze task manifests and reviewer assignments, preregister endpoints and confirm API access and a spending cap before the model experiment. |
+| P3 | Research | Source and synthetic inputs are frozen. Confirm independent reviewer availability, preregister the revision and analysis, verify account credit and approve the four-task feasibility tranche. |
 
 ## Release policy
 
-The next proposed patch is **v0.5.1**. It corrects outcomes and hardens the existing action. Config schema and JSON schema remain at 1. Recheck GoogleTest results and review affected snapshots before enforcing the upgraded action. Keep tagged releases immutable.
+The locally prepared patch is **v0.5.1**. It corrects outcomes and hardens the existing action. Config schema and JSON schema remain at 1. Recheck GoogleTest results and review affected snapshots before enforcing the upgraded action. Keep tagged releases immutable.
 
 Before v1.0, require a documented schema compatibility policy, maintained reporter regressions, tested clean installation paths, a repeatable release with integrity checks, real multi-platform CI, published input limits and evidence from an external pilot that the reference review process works. Private reporting controls, a new registry publication, external outreach and paid research require a separate maintainer decision.
 

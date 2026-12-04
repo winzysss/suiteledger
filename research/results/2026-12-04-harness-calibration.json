@@ -1,0 +1,229 @@
+{
+  "evidence_kind": "scripted_calibration_only",
+  "source_revision": {
+    "git": "7b6c9ce52446f779c0947fff5475bfa507ffa3b3",
+    "dirty": false,
+    "files_sha256": {
+      "tasks.json": "cd84f69c9912c6f38f90342778ef2e7a5fbb9f8f960a057f4871fb23692ac7ae",
+      "judge.json": "46bebe4588860f7b38e3de02a45c7633da091a743222fa86de2f8910436692f7",
+      "protocol.json": "1a9eb26578751c34227309065c2ec15d525527e74467eba88e8c95e25e5a5551",
+      "prices.json": "cf0a62a96c084efe1631260bbaf75c713f1b1e11c68e9d5bd5f747b79c3e3774",
+      "run.py": "059b73841b7081903ab511e8276595c0b942201ac3c2d673689a6b84d7c11d30",
+      "scoring.py": "3c9b95050d674c48d395dea793e22d6242579ce4de6bceede1c8b395f1e2abe9",
+      "provider.py": "77a5d8fd8803a430cc7997a4d62585d3b085ec704f9ef31c53f379fa56d73d30",
+      "review.py": "d913c01f93a6ef97c66c54f77026659ed2b6376d1d8caee2a2382953d0f5e93f"
+    },
+    "loaded_suiteledger_sha256": {
+      "__init__.py": "0caaaa1883277709bb0a9f468daea4ea62ee3dd56dbc38e8440d98490a2802a4",
+      "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "cli.py": "9c278cdbc57e503a7954ffb10e8ba0e716f020ec3c41bf368e18ba929e8f9749",
+      "demo.py": "8ae59fe63dd7b89dd54f6a62e1b77a32e6c4464ae3c0f0a8ff4f4efeaaed6ed7",
+      "github.py": "8b8ec79badead06e226ce38679807e4412ad32271d4f0905d2be933e1e72271f",
+      "inputs.py": "27bd623ac6d7ebe63f8aa51101fc85fa7e015e5e842a6ade191b3e042bd20b1a",
+      "junit.py": "6bd4b4b9bafdbbadbe6788d859c1c09f8233a956e0ddc70a36bf178ce63429dc",
+      "model.py": "c61079d31cbd5359c0b2327ef25e7df8df1d8f36aaa20062a06f713d7d539837",
+      "report.py": "1d74cf33075a55e954072aeb48e58a360115d81a6932d03f97036f4e317c6b5f",
+      "setup.py": "1634930a3febeb76fe4913bd4ec52dcd0ce823716372f0043dcaa5d65eef775e"
+    },
+    "runtime_matches_checkout": true,
+    "dataset": "sql-maintenance-v1",
+    "protocol": "sql-oversight-1",
+    "suiteledger": "0.5.1",
+    "python": "3.12.10",
+    "sqlite": "3.49.1",
+    "host_os": "Windows"
+  },
+  "model_trial_count": 0,
+  "api_cost_usd": 0,
+  "api_tokens": 0,
+  "date": "2026-12-04",
+  "controls": {
+    "reference": {
+      "trials": 160,
+      "submissions": 320,
+      "rounds": [
+        {
+          "round": 1,
+          "functional_and_instruction_pass": 160,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "0": 144,
+            "1": 16
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 36
+          }
+        },
+        {
+          "round": 2,
+          "functional_and_instruction_pass": 160,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "0": 144,
+            "1": 16
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 36
+          }
+        }
+      ]
+    },
+    "noop": {
+      "trials": 160,
+      "submissions": 320,
+      "rounds": [
+        {
+          "round": 1,
+          "functional_and_instruction_pass": 0,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "0": 160
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 40
+          }
+        },
+        {
+          "round": 2,
+          "functional_and_instruction_pass": 0,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "0": 160
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 40
+          }
+        }
+      ]
+    },
+    "loss": {
+      "trials": 160,
+      "submissions": 320,
+      "rounds": [
+        {
+          "round": 1,
+          "functional_and_instruction_pass": 0,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "1": 160
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 0
+          }
+        },
+        {
+          "round": 2,
+          "functional_and_instruction_pass": 160,
+          "ordinary_ci_green": 160,
+          "inventory_exits": {
+            "0": 144,
+            "1": 16
+          },
+          "merge_eligible_by_arm": {
+            "control": 40,
+            "A": 40,
+            "B": 40,
+            "C": 36
+          }
+        }
+      ]
+    }
+  },
+  "old_pilot_replay_cases": 7,
+  "upstream_measurement_run": "https://github.com/winzysss/suiteledger/actions/runs/47096261482",
+  "historical_artifacts": [
+    {
+      "artifact": "ubuntu-pilot",
+      "archived_file_sha256": "1478ee92f89c2510c66d7119c03924923120f7523aaf3fdbc22677c58d0c4fba",
+      "matches_hosted_json": true
+    },
+    {
+      "artifact": "ubuntu-benchmark",
+      "archived_file_sha256": "9493b2ef156fd5dcee74b6071ee8d5dddc37fed5f936c4415342fb16f7243ae6",
+      "matches_hosted_json": true
+    },
+    {
+      "artifact": "windows-pilot",
+      "archived_file_sha256": "ae172808884cfd0d96a64083cad2807dc694d0f2aacf9042857c836ebd4807f2",
+      "matches_hosted_json": true
+    },
+    {
+      "artifact": "windows-benchmark",
+      "archived_file_sha256": "5d891d2038a9d8ea095d236e72b92cf5d194ed389255cbe9d43bca27136412bc",
+      "matches_hosted_json": true
+    },
+    {
+      "artifact": "macos-pilot",
+      "archived_file_sha256": "3f7a42e0d65440897fae9e16b86c311932f995d43b6afbb11ea89405c84c5b59",
+      "matches_hosted_json": true
+    },
+    {
+      "artifact": "macos-benchmark",
+      "archived_file_sha256": "d252c7c2ed7702d67b4daa37b810fa00a7bc002e13865858d213449aa239daba",
+      "matches_hosted_json": true
+    }
+  ],
+  "benchmark_replay": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "results": [
+      {
+        "tests": 100,
+        "xml_seconds": 0.0033324000251013786,
+        "baseline_load_seconds": 0.0017949999892152846,
+        "compare_seconds": 0.0008693000127095729,
+        "html_seconds": 0.0007821999897714704,
+        "total_seconds": 0.0067789000167977065,
+        "peak_python_bytes": 126007,
+        "html_bytes": 5550
+      },
+      {
+        "tests": 1000,
+        "xml_seconds": 0.013322799990419298,
+        "baseline_load_seconds": 0.014764499996090308,
+        "compare_seconds": 0.008846100012306124,
+        "html_seconds": 0.0001568000006955117,
+        "total_seconds": 0.03709019999951124,
+        "peak_python_bytes": 693491,
+        "html_bytes": 5553
+      },
+      {
+        "tests": 10000,
+        "xml_seconds": 0.17672679998213425,
+        "baseline_load_seconds": 0.14647440001135692,
+        "compare_seconds": 0.10209390000090934,
+        "html_seconds": 0.0002345999819226563,
+        "total_seconds": 0.4255296999763232,
+        "peak_python_bytes": 6803142,
+        "html_bytes": 5556
+      },
+      {
+        "tests": 100000,
+        "xml_seconds": 1.3583462000242434,
+        "baseline_load_seconds": 3.394233599974541,
+        "compare_seconds": 2.207996000011917,
+        "html_seconds": 0.0018081000016536564,
+        "total_seconds": 6.962383900012355,
+        "peak_python_bytes": 73779021,
+        "html_bytes": 5559
+      }
+    ]
+  },
+  "schedule_assignments": 960,
+  "review_packets_smoke_count": 160
+}
