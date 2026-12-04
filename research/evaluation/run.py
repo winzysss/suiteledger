@@ -56,6 +56,9 @@ def revisions():
     ]
     hashes = {name: digest((HERE / name).read_text(encoding="utf8")) for name in files}
     try:
+        if Path(git("rev-parse", "--show-toplevel")).resolve() != repo:
+            raise ValueError("The study directory is not at its own checkout root")
+        git("ls-files", "--error-unmatch", "research/evaluation/tasks.json")
         revision, dirty = (
             git("rev-parse", "HEAD"),
             bool(
@@ -68,7 +71,7 @@ def revisions():
                 )
             ),
         )
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, ValueError, subprocess.CalledProcessError):
         revision, dirty = None, None
     package = Path(suiteledger.__file__).resolve().parent
 
