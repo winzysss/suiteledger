@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-04",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "unit": "USD per million tokens; standard Messages API, no caching requested",
+  "models": {
+    "claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20
+    }
+  }
+}

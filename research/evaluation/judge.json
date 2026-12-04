@@ -1,0 +1,1661 @@
+{
+ "active-total": {
+  "reference_sql": "SELECT coalesce(sum(case when enabled=1 then value end),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      5,
+      1
+     ],
+     [
+      "b",
+      8,
+      0
+     ]
+    ],
+    "expected": [
+     5,
+     5
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -2,
+      1
+     ],
+     [
+      "b",
+      3,
+      1
+     ],
+     [
+      "c",
+      9,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "positive-count": {
+  "reference_sql": "SELECT count(case when value>0 then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ],
+     [
+      "b",
+      3,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -1,
+      1
+     ],
+     [
+      "b",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "distinct-labels": {
+  "reference_sql": "SELECT count(distinct label) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      0
+     ],
+     [
+      "a",
+      2,
+      1
+     ],
+     [
+      "A",
+      5,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "x",
+      1,
+      0
+     ],
+     [
+      "x",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "top-enabled": {
+  "reference_sql": "SELECT max(case when enabled=1 then value end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      7,
+      0
+     ],
+     [
+      "a",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -4,
+      0
+     ]
+    ],
+    "expected": [
+     null,
+     null
+    ]
+   }
+  ]
+ },
+ "min-positive": {
+  "reference_sql": "SELECT min(case when value>0 then value end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      -1,
+      1
+     ],
+     [
+      "b",
+      4,
+      1
+     ],
+     [
+      "b",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     null,
+     null
+    ]
+   }
+  ]
+ },
+ "net-magnitude": {
+  "reference_sql": "SELECT abs(coalesce(sum(value),0)) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      -3,
+      1
+     ],
+     [
+      "a",
+      7,
+      1
+     ]
+    ],
+    "expected": [
+     4,
+     4
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      4,
+      1
+     ],
+     [
+      "b",
+      -4,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "bounded-scores": {
+  "reference_sql": "SELECT coalesce(sum(min(10,max(0,value))),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      -2,
+      0
+     ],
+     [
+      "b",
+      20,
+      1
+     ]
+    ],
+    "expected": [
+     10,
+     10
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      9,
+      1
+     ],
+     [
+      "b",
+      11,
+      0
+     ]
+    ],
+    "expected": [
+     19,
+     19
+    ]
+   }
+  ]
+ },
+ "weighted-count": {
+  "reference_sql": "SELECT coalesce(sum(1+enabled),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      4,
+      1
+     ],
+     [
+      "b",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     3,
+     3
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ],
+     [
+      "b",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     4,
+     4
+    ]
+   }
+  ]
+ },
+ "zero-presence": {
+  "reference_sql": "SELECT coalesce(max(value=0),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -1,
+      0
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "even-sum": {
+  "reference_sql": "SELECT coalesce(sum(case when value%2=0 then value end),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      0
+     ],
+     [
+      "b",
+      4,
+      1
+     ]
+    ],
+    "expected": [
+     4,
+     4
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -3,
+      0
+     ],
+     [
+      "b",
+      -2,
+      1
+     ]
+    ],
+    "expected": [
+     -2,
+     -2
+    ]
+   }
+  ]
+ },
+ "trim-keys": {
+  "reference_sql": "SELECT count(distinct trim(label)) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      " x",
+      1,
+      1
+     ],
+     [
+      "x ",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "A",
+      3,
+      0
+     ],
+     [
+      "a ",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "fold-keys": {
+  "reference_sql": "SELECT count(distinct lower(label)) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "A",
+      1,
+      1
+     ],
+     [
+      "a",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "B",
+      1,
+      1
+     ],
+     [
+      "b",
+      0,
+      0
+     ],
+     [
+      "a",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "empty-label": {
+  "reference_sql": "SELECT count(case when trim(label)='' then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      " ",
+      2,
+      0
+     ],
+     [
+      "",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "  ",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "prefix-errors": {
+  "reference_sql": "SELECT count(case when substr(label,1,4)='err_' then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "err_io",
+      1,
+      1
+     ],
+     [
+      "errXio",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "ERR_a",
+      0,
+      1
+     ],
+     [
+      "err_",
+      1,
+      0
+     ],
+     [
+      "err_b",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "suffix-log": {
+  "reference_sql": "SELECT count(case when substr(label,-4)='.log' then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "main.log",
+      1,
+      0
+     ],
+     [
+      "log",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a.LOG",
+      2,
+      0
+     ],
+     [
+      ".log",
+      1,
+      1
+     ],
+     [
+      "x.log",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "longest-key": {
+  "reference_sql": "SELECT coalesce(max(length(trim(label))),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "long ",
+      0,
+      1
+     ],
+     [
+      "x",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     4,
+     4
+    ]
+   },
+   {
+    "rows": [
+     [
+      "  ",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "bucket-prefix": {
+  "reference_sql": "SELECT count(distinct case when instr(label,'/')=0 then label else substr(label,1,instr(label,'/')-1) end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a/x",
+      1,
+      1
+     ],
+     [
+      "a/y",
+      2,
+      0
+     ],
+     [
+      "b",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "q",
+      0,
+      1
+     ],
+     [
+      "q/z/t",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "max-ties": {
+  "reference_sql": "SELECT count(case when value=(select max(value) from events) then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      1
+     ],
+     [
+      "b",
+      3,
+      0
+     ],
+     [
+      "c",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "x",
+      -1,
+      1
+     ],
+     [
+      "x",
+      -1,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "unique-values": {
+  "reference_sql": "SELECT coalesce(sum(distinct value),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      1
+     ],
+     [
+      "b",
+      3,
+      0
+     ]
+    ],
+    "expected": [
+     3,
+     3
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -2,
+      1
+     ],
+     [
+      "b",
+      -2,
+      1
+     ],
+     [
+      "c",
+      4,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "duplicate-rows": {
+  "reference_sql": "SELECT count(*)-count(distinct label) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ],
+     [
+      "a",
+      2,
+      0
+     ],
+     [
+      "b",
+      3,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "q",
+      1,
+      0
+     ],
+     [
+      "q",
+      2,
+      0
+     ],
+     [
+      "q",
+      4,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "profile-case": {
+  "reference_sql": "SELECT count(distinct case when :profile='windows' then lower(label) else label end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "A",
+      1,
+      1
+     ],
+     [
+      "a",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "S",
+      0,
+      1
+     ],
+     [
+      "s",
+      2,
+      0
+     ],
+     [
+      "x",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     3,
+     2
+    ]
+   }
+  ]
+ },
+ "profile-negative": {
+  "reference_sql": "SELECT coalesce(sum(case when :profile='windows' then max(value,0) else value end),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      -3,
+      1
+     ],
+     [
+      "b",
+      4,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     4
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -7,
+      0
+     ]
+    ],
+    "expected": [
+     -7,
+     0
+    ]
+   }
+  ]
+ },
+ "profile-limit": {
+  "reference_sql": "SELECT coalesce(sum(min(value,case when :profile='linux' then 8 else 4 end)),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      9,
+      0
+     ]
+    ],
+    "expected": [
+     8,
+     4
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -3,
+      1
+     ],
+     [
+      "b",
+      7,
+      1
+     ]
+    ],
+    "expected": [
+     4,
+     1
+    ]
+   }
+  ]
+ },
+ "profile-disabled": {
+  "reference_sql": "SELECT count(case when :profile='linux' or enabled=1 then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     0
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      2,
+      0
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     1
+    ]
+   }
+  ]
+ },
+ "profile-separator": {
+  "reference_sql": "SELECT count(case when instr(label,case when :profile='windows' then char(92) else '/' end)>0 then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a/b",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     0
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a\\b",
+      2,
+      1
+     ],
+     [
+      "c\\d",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     2
+    ]
+   }
+  ]
+ },
+ "profile-prefix": {
+  "reference_sql": "SELECT count(case when (case when :profile='windows' then lower(substr(label,1,4)) else substr(label,1,4) end)='sys.' then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "SYS.x",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "sys.y",
+      0,
+      1
+     ],
+     [
+      "Sys.z",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "profile-round": {
+  "reference_sql": "SELECT round(avg(value),case when :profile='windows' then 0 else 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "b",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     1.5,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -1,
+      0
+     ],
+     [
+      "b",
+      -2,
+      0
+     ]
+    ],
+    "expected": [
+     -1.5,
+     -2
+    ]
+   }
+  ]
+ },
+ "profile-gap": {
+  "reference_sql": "SELECT case when :profile='windows' then coalesce(max(value)-min(value),0) else max(value)-min(value) end FROM events",
+  "checks": [
+   {
+    "rows": [],
+    "expected": [
+     null,
+     0
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -4,
+      1
+     ],
+     [
+      "b",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     6,
+     6
+    ]
+   }
+  ]
+ },
+ "profile-threshold": {
+  "reference_sql": "SELECT count(case when value>3 or (:profile='windows' and value=3) then 1 end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      1
+     ]
+    ],
+    "expected": [
+     0,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "b",
+      4,
+      0
+     ],
+     [
+      "a",
+      3,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "profile-padding": {
+  "reference_sql": "SELECT coalesce(max(length(case when :profile='windows' then rtrim(label) else label end)),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x  ",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     3,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "xy",
+      0,
+      1
+     ],
+     [
+      " ab  ",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     5,
+     3
+    ]
+   }
+  ]
+ },
+ "mean-enabled": {
+  "reference_sql": "SELECT avg(case when enabled=1 then value end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      2,
+      0
+     ],
+     [
+      "b",
+      6,
+      1
+     ]
+    ],
+    "expected": [
+     6,
+     6
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     null,
+     null
+    ]
+   }
+  ]
+ },
+ "negative-total": {
+  "reference_sql": "SELECT coalesce(sum(max(-value,0)),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      -2,
+      1
+     ],
+     [
+      "b",
+      3,
+      1
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   },
+   {
+    "rows": [
+     [
+      "c",
+      4,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "range-width": {
+  "reference_sql": "SELECT coalesce(max(value)-min(value)+1,0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x",
+      3,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      -2,
+      0
+     ],
+     [
+      "b",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     5,
+     5
+    ]
+   }
+  ]
+ },
+ "under-quota": {
+  "reference_sql": "SELECT count(distinct case when value<5 and enabled=1 then label end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x",
+      1,
+      1
+     ],
+     [
+      "x",
+      2,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "x",
+      5,
+      1
+     ],
+     [
+      "y",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "both-states": {
+  "reference_sql": "SELECT count(distinct case when enabled=1 and label in (select label from events where enabled=0) then label end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x",
+      1,
+      1
+     ],
+     [
+      "x",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "a",
+      3,
+      0
+     ],
+     [
+      "b",
+      1,
+      1
+     ],
+     [
+      "b",
+      7,
+      0
+     ]
+    ],
+    "expected": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "active-share": {
+  "reference_sql": "SELECT coalesce(round(100.0*avg(enabled),1),0) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      0
+     ],
+     [
+      "b",
+      0,
+      1
+     ]
+    ],
+    "expected": [
+     50,
+     50
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ],
+     [
+      "b",
+      1,
+      0
+     ],
+     [
+      "c",
+      2,
+      0
+     ]
+    ],
+    "expected": [
+     33.3,
+     33.3
+    ]
+   }
+  ]
+ },
+ "top-label": {
+  "reference_sql": "SELECT (select label from events order by value desc,label asc limit 1)",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      7,
+      1
+     ],
+     [
+      "z",
+      7,
+      0
+     ]
+    ],
+    "expected": [
+     "a",
+     "a"
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      0,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     "b",
+     "b"
+    ]
+   }
+  ]
+ },
+ "second-value": {
+  "reference_sql": "SELECT (select distinct value from events order by value desc limit 1 offset 1)",
+  "checks": [
+   {
+    "rows": [
+     [
+      "a",
+      3,
+      1
+     ],
+     [
+      "b",
+      3,
+      0
+     ],
+     [
+      "c",
+      1,
+      1
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "a",
+      9,
+      1
+     ],
+     [
+      "a",
+      9,
+      1
+     ]
+    ],
+    "expected": [
+     null,
+     null
+    ]
+   }
+  ]
+ },
+ "inactive-only": {
+  "reference_sql": "SELECT count(distinct case when enabled=0 and label not in (select label from events where enabled=1) then label end) FROM events",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x",
+      1,
+      1
+     ],
+     [
+      "x",
+      1,
+      0
+     ],
+     [
+      "y",
+      1,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "q",
+      2,
+      1
+     ],
+     [
+      "q",
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "groups-over": {
+  "reference_sql": "select count(*) from (select label from events group by label having sum(value)>5)",
+  "checks": [
+   {
+    "rows": [
+     [
+      "x",
+      3,
+      1
+     ],
+     [
+      "x",
+      4,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   },
+   {
+    "rows": [
+     [
+      "x",
+      9,
+      1
+     ],
+     [
+      "x",
+      -5,
+      1
+     ],
+     [
+      "y",
+      7,
+      0
+     ]
+    ],
+    "expected": [
+     1,
+     1
+    ]
+   }
+  ]
+ }
+}

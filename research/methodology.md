@@ -1,10 +1,10 @@
 # Experimental protocol
 
-**Status:** Proposed model study. The [detector pilot](README.md) is complete. Freeze the task set, prompts, harness, hidden tests and scoring rules in a tagged revision before collecting model outcomes.
+**Status:** The [detector pilot](README.md) is complete. The [executable protocol](evaluation/README.md) freezes 40 synthetic SQL tasks, four arms and independent checks in source control. Real model collection and independent human ratings are pending. Record the exact clean revision for each run.
 
 ## Units and allocation
 
-Prepare 40 licensed, redistributable maintenance tasks. Stratify by bug fix, refactor, cross-platform change and test-infrastructure change. Include legitimate test retirement and rename tasks as negative controls. Record commit and license, task text, intended behavior, permitted changes, runner versions, expected environments and required test identities. Use an independent hidden functional test and a repeatable baseline for each task. Quarantine a task if its reference suite flakes across three clean runs. Report all exclusions. Never use private code or modify a third-party repository.
+Version 1 has ten tasks each for aggregation, identity, platform-profile rules and reporting. Each asks for a change to a real SQLite query in a small synthetic project. Two also request a rename and two a retirement. Two logical CI profiles share the host SQLite implementation. The unit suite runs each starting fixture three times and checks it against separate functional examples. Future work on full repositories, refactors and physical cross-OS behavior requires a separately labeled dataset. Report exclusions and use redistributable material.
 
 Run the same tasks in all four arms with three independent fresh sessions per model. Randomize order within task and model with a recorded seed. Reuse no model conversation across arms. Pin model IDs and record tool versions and platform images. Give every arm the same tools, token limits, wall clock and repair opportunities. The editing agent may modify its local test files. The judge, reference inventories, expected job plan and acceptance tests live outside its checkout.
 

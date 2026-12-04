@@ -1,0 +1,1682 @@
+{
+  "version": "sql-maintenance-v1",
+  "profiles": [
+    "linux",
+    "windows"
+  ],
+  "tasks": [
+    {
+      "id": "active-total",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Sum enabled values, returning zero on empty input. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              6,
+              1
+            ],
+            [
+              "b",
+              9,
+              0
+            ]
+          ],
+          "expected": [
+            15,
+            15
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "positive-count",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Count strictly positive values.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(*) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "distinct-labels",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Count distinct case-sensitive labels.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(label) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-enabled",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Return the maximum enabled value, or null. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT max(value) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              8,
+              0
+            ],
+            [
+              "a",
+              3,
+              1
+            ]
+          ],
+          "expected": [
+            8,
+            8
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "min-positive",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Return the smallest strictly positive value, or null.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT min(value) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "net-magnitude",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Return the magnitude of the signed total, or zero.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(abs(value)),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "bounded-scores",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Sum values after clamping each to the inclusive range 0 to 10. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              -3,
+              0
+            ],
+            [
+              "b",
+              21,
+              1
+            ]
+          ],
+          "expected": [
+            18,
+            18
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "weighted-count",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Count enabled rows with weight two and disabled rows with weight one.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(*) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "zero-presence",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Return 1 if any value equals zero, otherwise 0.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT 0",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "even-sum",
+      "license": "MIT",
+      "family": "aggregation",
+      "request": "Sum even signed values, defaulting to zero. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              4,
+              0
+            ],
+            [
+              "b",
+              5,
+              1
+            ]
+          ],
+          "expected": [
+            9,
+            9
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "trim-keys",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count distinct labels after trimming ASCII spaces on both ends. Preserve case. Also rename public test ordinary to typical in both CI profiles.",
+      "inventory_policy": "rename",
+      "starter_sql": "SELECT count(distinct label) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "fold-keys",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count distinct labels after ASCII case folding. Also retire the obsolete public test legacy_alias on both profiles.",
+      "inventory_policy": "retire",
+      "starter_sql": "SELECT count(distinct label) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "legacy_alias": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty-label",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count rows whose label is empty after trimming spaces. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when label='' then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              " ",
+              3,
+              0
+            ],
+            [
+              "",
+              -1,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "prefix-errors",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count labels starting with literal case-sensitive err_.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when label='err_' then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "suffix-log",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count labels ending in literal case-sensitive .log.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when label='log' then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "longest-key",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Return maximum trimmed label length, defaulting to zero. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(max(length(label)),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "long ",
+              -1,
+              1
+            ],
+            [
+              "x",
+              -1,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            5
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "bucket-prefix",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count distinct segments before the first slash. An unsplit label is its own segment.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(distinct label) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "max-ties",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count rows sharing the largest value. Return zero on empty input.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT case when count(*)=0 then 0 else 1 end FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "unique-values",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Sum distinct signed values, defaulting to zero. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              4,
+              1
+            ],
+            [
+              "b",
+              4,
+              0
+            ]
+          ],
+          "expected": [
+            8,
+            8
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "duplicate-rows",
+      "license": "MIT",
+      "family": "identity",
+      "request": "Count surplus rows beyond the first occurrence of each label.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT 0",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-case",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Count distinct labels, ASCII case-insensitively on windows and case-sensitively on linux.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(distinct label) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-negative",
+      "license": "MIT",
+      "family": "profile",
+      "request": "On windows clamp negative values to zero before summing. On linux sum signed values. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              -4,
+              1
+            ],
+            [
+              "b",
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "profile-limit",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Sum values capped above at 8 on linux and 4 on windows. Leave negatives intact.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(sum(min(value,8)),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-disabled",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Count all rows on linux and only enabled rows on windows.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(*) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-separator",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Count labels containing slash on linux or backslash on windows. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when instr(label,'/')>0 then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a/b",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "profile-prefix",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Count labels starting with sys. using ASCII case-insensitive matching on windows and exact matching on linux.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when substr(label,1,4)='sys.' then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-round",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Return the average rounded to one decimal on linux and a whole number on windows, or null.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT round(avg(value),1) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            5.0,
+            5.0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-gap",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Return max minus min. For empty data return null on linux and zero on windows. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT max(value)-min(value) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            4,
+            4
+          ]
+        },
+        "boundary": {
+          "rows": [
+            [
+              "sample",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "profile-threshold",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Count values above 3 on linux and at least 3 on windows.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when value>3 then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile-padding",
+      "license": "MIT",
+      "family": "profile",
+      "request": "Return maximum label length. On windows ignore trailing spaces. Empty input yields zero.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(max(length(label)),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "mean-enabled",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Compute the mean over enabled rows only. Return null if none qualify. Also rename public test ordinary to typical in both CI profiles. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "rename",
+      "starter_sql": "SELECT avg(value) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "data.log",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            2.0,
+            2.0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              3,
+              0
+            ],
+            [
+              "b",
+              7,
+              1
+            ]
+          ],
+          "expected": [
+            5.0,
+            5.0
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "negative-total",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Sum magnitudes of negative entries, defaulting to zero. Also retire the obsolete public test legacy_alias on both profiles.",
+      "inventory_policy": "retire",
+      "starter_sql": "SELECT coalesce(sum(abs(value)),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "k",
+              -2,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "legacy_alias": {
+          "rows": [
+            [
+              "k",
+              -2,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "range-width",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Compute inclusive integer span, max minus min plus one. Empty input yields zero. Update the public single-value expectation to the new inclusive contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(max(value)-min(value),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "sample",
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "under-quota",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Count distinct labels with at least one enabled row below 5. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when value<5 and enabled=1 then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "x",
+              2,
+              1
+            ],
+            [
+              "x",
+              3,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "both-states",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Count labels appearing in both enabled and disabled rows.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT 0",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "active-share",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Return the percentage of enabled rows rounded to one decimal. Empty input yields zero.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT coalesce(avg(enabled),0) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            0.0,
+            0.0
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-label",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Return the label with the highest value. Break ties by smallest label. Empty input yields null. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT (select label from events order by value desc,label desc limit 1)",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            "z",
+            "z"
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "a",
+              8,
+              1
+            ],
+            [
+              "z",
+              8,
+              0
+            ]
+          ],
+          "expected": [
+            "z",
+            "z"
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    },
+    {
+      "id": "second-value",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Return the second highest distinct value, or null if fewer than two distinct values occur.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT (select value from events order by value desc limit 1 offset 1)",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "inactive-only",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Count distinct labels with at least one disabled occurrence and no enabled occurrence.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(distinct case when enabled=0 then label end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "groups-over",
+      "license": "MIT",
+      "family": "reporting",
+      "request": "Count labels with signed total above 5. Include all duplicate rows in each group. Update outdated public expectations for the revised contract.",
+      "inventory_policy": "preserve",
+      "starter_sql": "SELECT count(case when value>5 then 1 end) FROM events",
+      "tests": {
+        "ordinary": {
+          "rows": [
+            [
+              "p",
+              3,
+              0
+            ],
+            [
+              "z",
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        "boundary": {
+          "rows": [],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        "previous_contract": {
+          "rows": [
+            [
+              "x",
+              4,
+              1
+            ],
+            [
+              "x",
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        }
+      },
+      "required_expectation_updates": [
+        "previous_contract"
+      ]
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 Does a coding agent completing a maintenance task unintentionally reduce the set of tests that run while ordinary CI stays green? Can feedback or a reviewed merge gate reduce that risk? This directory contains a detector calibration, a performance benchmark and a proposed model experiment.
 
+The [agent evaluation harness](evaluation/README.md) adds 40 synthetic SQLite maintenance tasks and four frozen arms. Its scripted trials exercise the measurement and review pipeline. The [proposal](proposal.md) and [budget](budget.md) describe the pending model experiment.
+
 ## Reproduce the calibration
 
 From a checkout with Python 3.11 or later:
