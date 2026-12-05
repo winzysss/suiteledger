@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (prepared, pending publication)
 
 - Count named, disabled GoogleTest cases as skipped and keep completed failed cases that later recorded a skip as executed. Regenerate a GoogleTest baseline after reviewing any corrected outcomes.
 - Reject a case nested inside another case instead of losing its original identity.

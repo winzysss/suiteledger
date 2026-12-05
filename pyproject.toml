@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["ci", "junit", "testing", "test-sharding"]
+keywords = ["ci", "junit-xml", "github-actions", "test-automation", "test-sharding"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",

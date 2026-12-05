@@ -23,6 +23,7 @@ jobs:
           mkdir measurements
           python research/pilot.py > measurements/pilot.json
           python research/benchmark.py > measurements/benchmark.json
+          python research/evaluation/verify.py > measurements/harness.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: measurements-${{ matrix.os }}
