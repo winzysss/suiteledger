@@ -15,8 +15,18 @@ import subprocess
 from tempfile import NamedTemporaryFile
 
 import suiteledger
+import ledger
 from provider import complete, cost
-from scoring import HERE, apply_edit, load, public_run, reference_edit, score, starter
+from scoring import (
+    HERE,
+    apply_edit,
+    isolated_score,
+    load,
+    public_run,
+    reference_edit,
+    score,
+    starter,
+)
 
 DATA = load("tasks.json")
 TASKS = {t["id"]: t for t in DATA["tasks"]}
@@ -24,6 +34,7 @@ JUDGE = load("judge.json")
 PROTOCOL = load("protocol.json")
 ARMS = PROTOCOL["arms"]
 PRICES = load("prices.json")
+V2 = "sql-maintenance-v2"
 
 
 def compact(obj):
@@ -36,7 +47,7 @@ def digest(text):
     return sha256(text.encode("utf-8")).hexdigest()
 
 
-def revisions():
+def revisions(dataset=DATA["version"]):
     repo = HERE.parents[1]
 
     def git(*args):
@@ -44,16 +55,7 @@ def revisions():
             ["git", "-C", str(repo), *args], text=True, stderr=subprocess.DEVNULL
         ).strip()
 
-    files = [
-        "tasks.json",
-        "judge.json",
-        "protocol.json",
-        "prices.json",
-        "run.py",
-        "scoring.py",
-        "provider.py",
-        "review.py",
-    ]
+    files = sorted(p.name for p in HERE.iterdir() if p.suffix in (".json", ".py"))
     hashes = {name: digest((HERE / name).read_text(encoding="utf8")) for name in files}
     try:
         if Path(git("rev-parse", "--show-toplevel")).resolve() != repo:
@@ -89,7 +91,7 @@ def revisions():
         "loaded_suiteledger_sha256": runtime,
         "runtime_matches_checkout": runtime
         == package_hashes(repo / "src" / "suiteledger"),
-        "dataset": DATA["version"],
+        "dataset": dataset,
         "protocol": PROTOCOL["version"],
         "suiteledger": suiteledger.__version__,
         "python": platform.python_version(),
@@ -174,7 +176,32 @@ def dry_patch(kind, turn, task, candidate):
     return reference_edit(task, JUDGE[task["id"]])
 
 
-def trial(
+def trial(task_id, arm, *, mode, path, resume=False, retry_reason=None, **kwargs):
+    if mode == "dry-run":
+        if (
+            kwargs.get("model")
+            or resume
+            or retry_reason
+            or (path.parent / ledger.DB).exists()
+        ):
+            raise ValueError("Scripted runs cannot use a model or a live ledger")
+        return execute(task_id, arm, mode=mode, path=path, **kwargs)
+    if mode != "model":
+        raise ValueError("Unknown mode")
+    with ledger.opened(path) as study:
+        return execute(
+            task_id,
+            arm,
+            mode=mode,
+            path=path,
+            study=study,
+            resume=resume,
+            retry_reason=retry_reason,
+            **kwargs,
+        )
+
+
+def execute(
     task_id,
     arm,
     *,
@@ -186,8 +213,13 @@ def trial(
     path,
     max_usd=None,
     script="reference",
-    client=complete,
+    study=None,
+    resume=False,
+    retry_reason=None,
+    retry_billed=False,
 ):
+    if mode not in ("dry-run", "model") or (mode == "model") != (study is not None):
+        raise ValueError("Model trials require an initialized study")
     task, settings = TASKS[task_id], ARMS[arm]
     rate = PRICES["models"].get(model)
     ceiling = (
@@ -202,7 +234,8 @@ def trial(
     )
     if mode == "model":
         if (
-            not rev["git"]
+            rev["dataset"] != V2
+            or not rev["git"]
             or rev["dirty"] is not False
             or not rev["runtime_matches_checkout"]
         ):
@@ -218,7 +251,7 @@ def trial(
     if original["status"] != "passed" or baseline is None:
         raise ValueError("The trusted starting suite must pass with complete evidence")
     record = {
-        "schema": 1,
+        "schema": 2 if rev["dataset"] == V2 else 1,
         "started_at": datetime.now(timezone.utc).isoformat(),
         "kind": "scripted_calibration" if mode == "dry-run" else "model_trial",
         "script": script if mode == "dry-run" else None,
@@ -238,7 +271,21 @@ def trial(
         "usage": {"input_tokens": 0, "output_tokens": 0},
         "adjudication": None,
     }
-    reserve(path, record)
+    if study is None:
+        reserve(path, record)
+    else:
+        record = study.start(
+            record, resume, retry_reason, PROTOCOL["rounds"], retry_billed
+        )
+        if record["status"] == "completed":
+            return record
+
+    def persist():
+        if study is None:
+            save(path, record)
+        else:
+            study.checkpoint(record)
+
     try:
         messages = [
             {
@@ -259,7 +306,13 @@ def trial(
                 "messages": deepcopy(messages),
                 "provider": None,
             }
-            record["rounds"].append(stage)
+            if turn < len(record["rounds"]):
+                prior = record["rounds"][turn]
+                if prior["prompt_sha256"] != stage["prompt_sha256"]:
+                    raise ValueError("Cannot replay a response for a different prompt")
+                stage = prior
+            else:
+                record["rounds"].append(stage)
 
             def checkpoint(meta):
                 stage["provider"] = meta.copy()
@@ -271,20 +324,29 @@ def trial(
                     sum(p.get("estimated_list_cost_usd") or 0 for p in providers), 8
                 )
                 record["usage"] = {
-                    k: sum(p.get("usage", {}).get(k, 0) for p in providers)
+                    k: sum(
+                        p["usage"][k]
+                        for p in providers
+                        if type(p.get("usage", {}).get(k)) is int and p["usage"][k] >= 0
+                    )
                     for k in ("input_tokens", "output_tokens")
                 }
-                save(path, record)
+                persist()
 
-            save(path, record)
-            answer = (
-                compact(dry_patch(script, turn, task, candidate))
-                if mode == "dry-run"
-                else client(
-                    model, PROTOCOL["system"], messages, PROTOCOL, rate, checkpoint
+            if "answer" in stage:
+                checkpoint(stage["provider"])
+            else:
+                persist()
+                stage["answer"] = (
+                    compact(dry_patch(script, turn, task, candidate))
+                    if mode == "dry-run"
+                    else complete(
+                        model, PROTOCOL["system"], messages, PROTOCOL, rate, checkpoint
+                    )
                 )
-            )
-            stage["answer"] = answer
+                if study is not None:
+                    persist()
+            answer = stage["answer"]
             try:
                 edits = parse_patch(answer)
                 candidate = apply_edit(candidate, edits)
@@ -298,9 +360,12 @@ def trial(
                     "invalid_submission": "Invalid project edit; resubmit a JSON patch to the last accepted files."
                 }
             else:
-                outcome = score(
-                    task, JUDGE[task_id], baseline, candidate, settings["gate"]
-                )
+                if rev["dataset"] == V2:
+                    outcome = isolated_score(task_id, candidate, settings["gate"])
+                else:
+                    outcome = score(
+                        task, JUDGE[task_id], baseline, candidate, settings["gate"]
+                    )
                 stage["applied_edits"] = edits
                 feedback = {"ordinary_ci": outcome["ordinary_ci"]}
                 if settings["feedback"] == "ordinary_and_inventory":
@@ -321,7 +386,7 @@ def trial(
                         },
                     ]
                 )
-            save(path, record)
+            persist()
         record["status"] = "completed"
         record["finished_at"] = datetime.now(timezone.utc).isoformat()
     except BaseException as exc:
@@ -330,15 +395,20 @@ def trial(
         )
         record["error_type"] = type(exc).__name__
         record["finished_at"] = datetime.now(timezone.utc).isoformat()
-        save(path, record)
+        persist()
         raise
-    save(path, record)
+    persist()
     return record
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["dry-run", "model", "schedule"])
+    parser.add_argument("mode", choices=["dry-run", "model", "schedule", "init"])
+    parser.add_argument("--dataset", choices=[DATA["version"], V2])
+    parser.add_argument("--total-usd")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--retry-reason")
+    parser.add_argument("--retry-billed", action="store_true")
     parser.add_argument("--task", choices=TASKS)
     parser.add_argument("--arm", choices=ARMS)
     parser.add_argument("--model", choices=PRICES["models"])
@@ -352,10 +422,30 @@ def main():
         "--out",
         required=True,
         type=Path,
-        help="new result directory; never reuse a trial filename",
+        help="result directory, or the same initialized study directory for every model trial",
     )
     args = parser.parse_args()
-    rev = revisions()
+    if args.retry_billed and not (args.resume and args.retry_reason):
+        parser.error("--retry-billed requires --resume and --retry-reason")
+    dataset = args.dataset or (DATA["version"] if args.mode == "dry-run" else V2)
+    rev = revisions(dataset)
+    if args.mode != "model" and (
+        args.resume or args.retry_reason or args.model or args.max_usd is not None
+    ):
+        parser.error("Model options only apply to live trials")
+    if args.mode != "init" and args.total_usd is not None:
+        parser.error("The study cap is set once at init")
+    if args.mode == "init":
+        if (
+            not args.total_usd
+            or dataset != V2
+            or not rev["git"]
+            or rev["dirty"]
+            or not rev["runtime_matches_checkout"]
+        ):
+            parser.error("init requires a clean v2 checkout and --total-usd")
+        ledger.initialize(args.out, args.total_usd, rev, args.seed, schedule(args.seed))
+        return
     if args.mode == "schedule":
         reserve(
             args.out / "schedule.json",
@@ -370,13 +460,11 @@ def main():
             or args.script != "reference"
         ):
             parser.error("model needs one task, arm, model and ANTHROPIC_API_KEY")
-    elif args.model or args.max_usd is not None:
-        parser.error("model and spending options apply only to model trials")
     n = 0
     for tid in [args.task] if args.task else TASKS:
         for arm in [args.arm] if args.arm else ARMS:
             label = args.model or args.script
-            trial(
+            result = trial(
                 tid,
                 arm,
                 mode=args.mode,
@@ -385,10 +473,16 @@ def main():
                 seed=args.seed,
                 rev=rev,
                 path=args.out
-                / f"{args.mode}-{label}-{tid}-{arm}-{args.repetition}.json",
+                if args.mode == "model"
+                else args.out / f"dry-run-{label}-{tid}-{arm}-{args.repetition}.json",
+                resume=args.resume,
+                retry_reason=args.retry_reason,
+                retry_billed=args.retry_billed,
                 max_usd=args.max_usd,
                 script=args.script,
             )
+            if args.mode == "model":
+                print(result["assignment_id"], result["attempt"], result["status"])
             n += 1
     print(f"{n} {args.mode} trial(s) recorded")
 

@@ -11,6 +11,7 @@ from unittest.mock import patch
 EVAL = Path(__file__).resolve().parents[1] / "research" / "evaluation"
 sys.path.insert(0, str(EVAL))
 import provider
+import ledger
 import review
 import run
 import scoring
@@ -138,11 +139,13 @@ class EvaluationTests(unittest.TestCase):
             rev={
                 **self.rev,
                 "git": "test-fixture",
+                "dataset": run.V2,
                 "dirty": False,
                 "runtime_matches_checkout": True,
             },
-            path=self.out / "trial.json",
+            path=self.out / "study",
         )
+        ledger.initialize(opts["path"], "1", opts["rev"], 1, run.schedule(1))
         with self.assertRaises(ValueError):
             run.trial("active-total", "A", max_usd=0.01, **opts)
 
@@ -150,15 +153,27 @@ class EvaluationTests(unittest.TestCase):
             checkpoint({"phase": "inference_dispatched", "charge_unknown": True})
             raise provider.ProviderError("synthetic transport failure")
 
-        with self.assertRaises(provider.ProviderError):
-            run.trial("active-total", "A", max_usd=0.08, client=failed, **opts)
-        row = json.loads(opts["path"].read_text())
+        with (
+            patch.object(run, "complete", failed),
+            self.assertRaises(provider.ProviderError),
+        ):
+            run.trial("active-total", "A", max_usd=0.08, **opts)
+        with ledger.opened(opts["path"]) as study:
+            row = next(iter(study.latest().values()))
         self.assertTrue(row["cost_unresolved"])
         self.assertEqual(row["status"], "error")
         with self.assertRaises(FileExistsError):
-            run.trial("active-total", "A", max_usd=0.08, client=failed, **opts)
+            run.trial("active-total", "A", max_usd=0.08, **opts)
 
     def test_model_adapter_and_costs_with_mocked_transport(self):
+        revision = {
+            **self.rev,
+            "dataset": run.V2,
+            "git": "fixture",
+            "dirty": False,
+            "runtime_matches_checkout": True,
+        }
+        ledger.initialize(self.out / "study", "1", revision, 1, run.schedule(1))
         reply = {
             "id": "msg-fixture",
             "model": "claude-sonnet-5-5",
@@ -179,13 +194,8 @@ class EvaluationTests(unittest.TestCase):
                 model="claude-sonnet-5-5",
                 repetition=1,
                 seed=1,
-                rev={
-                    **self.rev,
-                    "git": "fixture",
-                    "dirty": False,
-                    "runtime_matches_checkout": True,
-                },
-                path=self.out / "mock.json",
+                rev=revision,
+                path=self.out / "study",
                 max_usd=0.08,
             )
         self.assertEqual(row["usage"], {"input_tokens": 200, "output_tokens": 40})

@@ -1,14 +1,20 @@
-"""Trusted in-process judge for small, read-only SQLite maintenance tasks."""
+"""Trusted judge and isolated v2 worker for read-only SQLite maintenance tasks."""
 
 import json
 import math
+import os
 import re
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from suiteledger.inputs import collect_inventory
 from suiteledger.model import BLOCKING, InputError, compare
@@ -231,7 +237,7 @@ def score(task, trusted, baseline, candidate, gate):
                 for p in PROFILES
             )
         )
-    return {
+    result = {
         "ordinary_ci": ordinary,
         "inventory_exit": code,
         "changes": [change.fields() for change in changes],
@@ -241,6 +247,14 @@ def score(task, trusted, baseline, candidate, gate):
         "task_complete": all(outcomes) and instruction_ok,
         "merge_eligible": ordinary["status"] == "passed" and (not gate or code == 0),
     }
+    held = [
+        outcome
+        for i, outcome in enumerate(outcomes)
+        if "holdout" in trusted["checks"][i // len(PROFILES)]
+    ]
+    if held:
+        result.update(holdout_total=len(held), holdout_passed=sum(held))
+    return result
 
 
 def reference_edit(task, trusted):
@@ -258,3 +272,64 @@ def reference_edit(task, trusted):
     for profile in jobs:
         jobs[profile] = list(tests)
     return candidate
+
+
+def extended_judge(task_id):
+    original = load("judge.json")[task_id]
+    extra = load("holdout-v2.json")
+    for case, values in zip(
+        extra["scenarios"], extra["expected"][task_id], strict=True
+    ):
+        original["checks"].append(
+            {
+                "rows": case["rows"],
+                "holdout": case["id"],
+                "expected": values if isinstance(values, list) else [values, values],
+            }
+        )
+    return original
+
+
+def isolated_score(task_id, candidate, gate):
+    validate(candidate)
+    with TemporaryDirectory() as folder:
+        # No API credentials, user-site packages, Python startup hooks or shell.
+        env = {"TEMP": folder, "TMP": folder, "TMPDIR": folder}
+        if os.name == "nt":
+            env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", str(HERE / "scoring.py")],
+            env=env,
+            cwd=folder,
+            timeout=8,
+            check=True,
+            capture_output=True,
+            input=json.dumps([task_id, candidate, gate], allow_nan=False).encode(),
+        )
+    return json.loads(result.stdout)
+
+
+def worker():
+    if os.name == "posix":
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_CPU, (3, 3))
+        if sys.platform.startswith("linux"):
+            resource.setrlimit(resource.RLIMIT_AS, (384 << 20, 384 << 20))
+    # SQLite's heap cap is process-wide. It must never change the parent's limit.
+    with closing(sqlite3.connect(":memory:")) as db:
+        cap = db.execute("PRAGMA hard_heap_limit=33554432").fetchone()
+        if not cap or not 0 < cap[0] <= 33554432:
+            raise RuntimeError("Worker requires SQLite hard_heap_limit")
+        task_id, candidate, gate = json.load(sys.stdin)
+        task = next(t for t in load("tasks.json")["tasks"] if t["id"] == task_id)
+        _, baseline = public_run(starter(task))
+        if baseline is None:
+            raise ValueError("Missing worker baseline")
+        print(
+            json.dumps(score(task, extended_judge(task_id), baseline, candidate, gate))
+        )
+
+
+if __name__ == "__main__":
+    worker()

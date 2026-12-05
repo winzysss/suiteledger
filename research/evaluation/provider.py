@@ -31,7 +31,10 @@ def post(path, body, key):
         raw = response.read(512_001)
         if len(raw) > 512_000:
             raise ProviderError("Provider reply exceeded the record limit")
-        return json.loads(raw)
+        try:
+            return json.loads(raw)
+        except (ValueError, RecursionError):
+            raise ProviderError("Malformed provider JSON") from None
     finally:
         conn.close()
 
@@ -42,8 +45,8 @@ def cost(rate, inputs, outputs):
 
 def complete(model, system, messages, protocol, rate, checkpoint):
     key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        raise ProviderError("ANTHROPIC_API_KEY is not configured")
+    if not key or not key.isascii() or not key.isprintable():
+        raise ProviderError("ANTHROPIC_API_KEY is absent or invalid")
     params = {"model": model, "system": system, "messages": messages}
     tokens = post("/v1/messages/count_tokens", params, key)["input_tokens"]
     # Leave a small margin for the difference between estimated and billed input.
@@ -83,6 +86,7 @@ def complete(model, system, messages, protocol, rate, checkpoint):
     checkpoint(record)
     if (
         any(type(n) is not int or n < 0 for n in (inputs, outputs))
+        or result["model"] != model
         or usage.get("cache_creation_input_tokens", 0)
         or usage.get("cache_read_input_tokens", 0)
         or usage.get("service_tier", "standard") not in (None, "standard")
@@ -101,7 +105,7 @@ def complete(model, system, messages, protocol, rate, checkpoint):
         raise ProviderError(
             "Reported usage exceeds the protocol allocation; stopping trial"
         )
-    if result["model"] != model or result["stop_reason"] != "end_turn":
+    if result["stop_reason"] != "end_turn":
         raise ProviderError("Model identity or completion reason differs from protocol")
     return "".join(
         block["text"] for block in result["content"] if block["type"] == "text"
