@@ -41,6 +41,13 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check --strict dist/*
+      - name: Install and verify the built wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install --no-index --no-deps dist/*.whl
+          "$RUNNER_TEMP/check/bin/suiteledger" --version
+          "$RUNNER_TEMP/check/bin/suiteledger" demo
+          sha256sum dist/* | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-distribution
@@ -74,6 +81,8 @@ jobs:
           if (!(Select-String -LiteralPath suiteledger-report.html -SimpleMatch 'test_lock_release' -Quiet)) {
             throw 'Expected the generated HTML to contain the missing test'
           }
+          $hash = (Get-FileHash dist/SuiteLedger-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SuiteLedger-windows-x64.zip" >> $env:GITHUB_STEP_SUMMARY
           exit 0
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
