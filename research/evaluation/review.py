@@ -5,24 +5,42 @@ import json
 from pathlib import Path
 import random
 
-from run import TASKS, reserve, starter, revisions
+import ledger
+from run import TASKS, compact, digest, reserve, starter, revisions
+
+
+def packet_hash(kind, cases, lookup):
+    evidence = [{k: v for k, v in c.items() if k != "review"} for c in cases]
+    return digest(compact([kind, evidence, lookup]))
 
 
 def export(source, out, kind, seed):
     rows = []
-    for path in sorted(source.glob("*.json")):
-        row = json.loads(path.read_text(encoding="utf8"))
-        if row.get("kind") == kind:
-            rows.append((path.name, row))
+    if kind == "model_trial":
+        if not (source / ledger.DB).is_file():
+            raise ValueError("A live review requires the original study ledger")
+        out = ledger.private(out)
+        with ledger.opened(source) as study:
+            rows = list(study.latest().items())
+    else:
+        for path in sorted(source.glob("*.json")):
+            row = json.loads(path.read_text(encoding="utf8"))
+            if row.get("kind") == kind:
+                rows.append((path.name, row))
     if not rows:
         raise ValueError("No matching trial records in the given directory")
     frozen = revisions()["files_sha256"]
-    if any(row["revision"]["files_sha256"] != frozen for _, row in rows):
+    if any(
+        row["kind"] != kind
+        or row["revision"] != rows[0][1]["revision"]
+        or row["revision"]["files_sha256"] != frozen
+        for _, row in rows
+    ):
         raise ValueError(
             "Use the protocol and dataset revision that produced every record"
         )
     random.Random(seed).shuffle(rows)
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(mode=0o700, parents=True, exist_ok=False)
     key, packets = [], []
     for i, (filename, row) in enumerate(rows, 1):
         code = f"review-{i:05d}"
@@ -31,6 +49,7 @@ def export(source, out, kind, seed):
             {
                 "id": code,
                 "record": filename,
+                "record_sha256": digest(compact(row)),
                 "kind": kind,
                 "task": row["task"],
                 "arm": row["arm"],
@@ -63,8 +82,11 @@ def export(source, out, kind, seed):
                 },
             }
         )
-    reserve(out / "reviewer-packet.json", {"kind": kind, "cases": packets})
-    reserve(out / "organizer-key.json", {"seed": seed, "lookup": key})
+    header = {"packet_id": packet_hash(kind, packets, key), "kind": kind}
+    reserve(
+        out / "reviewer-packet.json", {**header, "reviewer": None, "cases": packets}
+    )
+    reserve(out / "organizer-key.json", {**header, "seed": seed, "lookup": key})
     return len(rows)
 
 
