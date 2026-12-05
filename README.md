@@ -84,6 +84,8 @@ Use `--format json` for machine-readable findings, `--format markdown` for CI su
 
 Check the [reporter compatibility matrix](docs/frameworks.md) for tested versions, sample sizes and known limitations. Keep the base branch's inventory separate when [checking pull requests](docs/reviewing-baselines.md).
 
-For teams evaluating coding agents, the [seven-scenario pilot](research/README.md) shows which test edits are visible in JUnit. The [separate evaluation harness](research/evaluation/README.md) pairs an execution check with independent functional tests on 40 synthetic maintenance tasks. You can run it locally without a model account.
+## Coding agent research
+
+Try one [offline experiment](research/evaluation/README.md#an-offline-experiment) or read the [protocol and analysis](research/methodology.md). The [seven-scenario pilot](research/README.md) shows which test edits are visible in JUnit. The [separate evaluation harness](research/evaluation/README.md) pairs an execution check with independent functional tests on 40 synthetic SQLite maintenance tasks. Model and human-review results are pending. You can run it locally without a model account.
 
 MIT licensed. [Report an issue](https://github.com/winzysss/suiteledger/issues) or see [how to contribute](CONTRIBUTING.md).

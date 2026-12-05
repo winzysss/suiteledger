@@ -1,6 +1,6 @@
 # Four scoped integration proposals
 
-These projects were shortlisted from the 21-project scan. The links below point to inspected source revisions. Reconfirm HEAD, read the guide, and ask if the maintainer wants a local trial before sharing a patch. No downstream installation, defect or permission to contact is implied.
+These projects were shortlisted from the 21-project scan. The eight pinned workflow and contributor links were checked on 5 December 2026. Use the released v0.5.0 for a report-only pilot. The v0.5.1 candidate and SQLite research tools have separate validation histories. Reconfirm HEAD, read the guide, and ask if the maintainer wants a local trial before sharing a patch. No downstream installation, defect or permission to contact is implied.
 
 ### pytest-dev/pytest
 

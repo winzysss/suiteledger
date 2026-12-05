@@ -6,6 +6,16 @@ The [agent evaluation harness](evaluation/README.md) adds 40 synthetic SQLite ma
 
 The [December 4 calibration](results/2026-12-04-harness-calibration.json) records 480 scripted trials, three control behaviors, the exact source revision and independent functional outcomes. Its model-trial count is zero.
 
+## Start here
+
+- [Try an offline edit and a repair](evaluation/README.md#an-offline-experiment)
+- [Compare the original checks with the v2 holdout](evaluation/README.md#versioned-judge)
+- [Run an approved study and resume after interruption](evaluation/README.md#approved-model-collection)
+- [Merge blinded ratings and calculate paired risk differences](evaluation/README.md#independent-review-and-analysis)
+- [Read the separate Python expansion plan](methodology.md#separate-python-extension)
+
+The current editing tasks are synthetic SQLite projects. The two profiles use the same engine. The v2 results have a twelve-check definition of completion. The archived v1 calibration uses four checks. No real agent reliability estimate or independent reviewer data is available.
+
 ## Reproduce the calibration
 
 From a checkout with Python 3.11 or later:
